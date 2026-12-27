@@ -51,11 +51,27 @@ dialog{background:var(--panel);color:white;border:1px solid #465975;max-width:mi
 summary{cursor:pointer;margin-top:5px;color:#b9d1ef;font-size:13px}summary:hover{color:white}details p{line-height:1.45;margin:8px 0}
 #sidebar{scrollbar-color:#466481 transparent}
 @media(min-width:941px){#params label{margin:11px 0}#params input{margin-top:5px}#sidebar{padding:15px 20px}#sidebar h2{margin:3px 0 9px}#measures{margin-top:10px}.metric{margin:6px 0}}
-#bar2{background:#db82ff}#value7{color:#edb6ff}</style></head>
+#bar2{background:#db82ff}#value7{color:#edb6ff}
+#params{margin:12px 0}
+#params label.param{display:grid;grid-template-columns:1fr 87px 47px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.param input{font:600 15px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;width:100%;min-width:0;background:#0a1726;border:1px solid #3b526c;border-radius:8px;color:var(--a);padding:7px 9px;text-align:right}
+.param input:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 2px #57ffde20}
+.param input[aria-invalid=true]{border-color:#ff8b79;color:#ffb6a8}
+.param small{color:#b7cde4;font-size:13px}
+#rangeNote{color:#a7c0d8;font-size:12px;min-height:17px}
+#rangeNote.warn{color:#ffb6a8}
+#dragTip{position:absolute;left:50%;transform:translateX(-50%);top:17px;max-width:57%;line-height:1.35;display:flex;align-items:center;gap:9px;color:#c5e0ef;font-size:14px;text-align:center;padding:9px 14px;border:1px solid #74c8ee30;border-radius:14px;background:#0c1e30d6;pointer-events:none}
+#dragTip svg{color:var(--a);width:17px}
+#dragTip.held{color:var(--a);border-color:#4fe6c766}
+#guide{max-height:88dvh}
+#status{top:68px;pointer-events:none}
+@media(max-width:940px){#dragTip{top:62px;left:12px;transform:none;max-width:56%;font-size:12px;padding:5px 8px}#status{top:63px;font-size:12px}#params label.param{grid-template-columns:1fr 71px 38px;gap:6px}}
+@media(max-width:730px){#dragTip{top:54px;max-width:65%;font-size:11px}#status{max-width:28%;text-align:right;top:56px}#dragTip svg{display:none}}
+</style></head>
 <body>
 <header><button id="logo" title="Главный зал"><svg viewBox="0 0 36 36"><ellipse cx="18" cy="18" rx="17" ry="6"/><ellipse cx="18" cy="18" rx="17" ry="6" transform="rotate(60 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="6" transform="rotate(-60 18 18)"/><circle fill="currentColor" cx="18" cy="18" r="2"/></svg>ФизЛаб</button><div id="crumb">Виртуальная лаборатория</div><button id="help" class="push" title="Как пользоваться" data-icon="help"><span>Как пользоваться</span></button><button class="outline" id="full" title="На весь экран" data-icon="full"></button></header>
 <main><section id="view"><canvas id="canvas"></canvas><div id="intro"><h1>Зал экспериментов</h1><div>Выберите установку, чтобы начать опыт</div></div><div id="labels"></div><div id="vectors"></div>
-<button class="outline" id="home" data-icon="back" hidden>В зал</button><div id="status"></div>
+<button class="outline" id="home" data-icon="back" hidden>В зал</button><div id="dragTip" hidden></div><div id="status"></div>
 <div id="hint" data-icon="mouse">Вращайте мышью · Колесо для масштаба</div>
 <div id="tools"><button id="minus" data-icon="minus" title="Отдалить"></button><button id="plus" data-icon="plus" title="Приблизить"></button><button id="center" data-icon="center" title="Исходный ракурс"></button></div>
 <div id="playbar" hidden><button class="primary" id="play"></button><button id="restart" title="К началу" data-icon="restart"></button><span id="clock"></span><input id="progress" type="range" min="0" max="1000" step="1" value="0" aria-label="Ход опыта"><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
@@ -65,9 +81,9 @@ summary{cursor:pointer;margin-top:5px;color:#b9d1ef;font-size:13px}summary:hover
 <div id="measures"></div><p id="note"></p>
 <div class="row"><label class="check"><input type="checkbox" id="forces" checked>Векторы сил</label><button id="reset" data-icon="restart">Сбросить</button></div></aside></main>
 <dialog id="guide"><div class="row"><h2>Как провести опыт</h2><button id="close" title="Закрыть" data-icon="close"></button></div>
-<p>Выберите в зале установку или её название. Потяните мышью, чтобы рассмотреть модель под углом. Колесо меняет масштаб.</p>
-<p>Измените параметры ползунками. Для точной настройки используйте стрелки клавиатуры. Поставьте опыт на паузу и передвиньте указатель времени для разбора отдельного момента.</p>
-<p>Грузы на каждой установке имеют постоянную плотность. При увеличении массы вдвое объём удваивается, а длина, ширина и высота увеличиваются примерно на 26%.</p><p>Время на шкале — физическое. При скорости 0,5× одна секунда опыта длится две секунды. В рычаге изменение ползунка включает ручное управление.</p>
+<p>Выберите в зале установку или её название. Зажмите груз или воду и переместите мышь. Для поворота камеры тяните за пустое место. Колесо меняет масштаб.</p>
+<p>Введите число с запятой или точкой и нажмите Enter либо перейдите в другое поле. Допустимые границы видны при вводе. Стрелки ↑ и ↓ меняют значение по шагам. Поставьте опыт на паузу и передвиньте указатель времени для разбора отдельного момента.</p>
+<p>После отпускания маятник и пружина колеблются с затуханием. Перемещайте грузы рычага вдоль балки или отклоняйте саму балку. На горке отпустите ползун, чтобы начать спуск. В сосудах потяните воду вверх или вниз.</p><p>Грузы на каждой установке имеют постоянную плотность. При увеличении массы вдвое объём удваивается, а длина, ширина и высота увеличиваются примерно на 26%.</p><p>Время на шкале — физическое. При скорости 0,5× одна секунда опыта длится две секунды. Перетаскивание и ввод параметров рычага включают ручное управление. Кнопка «Сбросить» возвращает автоматический показ.</p>
 <p>Красные стрелки — силы тяжести, зелёные — натяжение, упругость или реакция опоры. Фиолетовая стрелка на горке показывает силу трения. В сосудах показаны две силы давления.</p>
 <p>Пробел — пауза. Esc — вернуться в зал. Клавиши 1–5 открывают опыты.</p><button class="primary" id="ok">Понятно</button></dialog>
 <script src="three.min.js"></script><script>window.__physlabRawParts=[];</script><script src="raw-01.js"></script><script src="raw-02.js"></script><script src="raw-03.js"></script><script src="raw-04.js"></script><script src="raw-05.js"></script><script src="raw-06.js"></script><script src="raw-07.js"></script><script src="raw-08.js"></script><script src="raw-09.js"></script><script src="raw-10.js"></script><script src="raw-11.js"></script><script src="raw-12.js"></script><script src="raw-13.js"></script><script src="raw-14.js"></script><script src="raw-15.js"></script><script src="raw-16.js"></script><script src="raw-17.js"></script><script src="app.js"></script></body></html>

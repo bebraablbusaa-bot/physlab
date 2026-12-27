@@ -92,7 +92,9 @@ const rigs=RAW.map((d,i)=>{
  if(i===4){
   map['Верхний слой']=map['Столб воды'].clone()
   map['Поверхность масла']=map['Зеркало воды'].clone()
-  mesh.add(map['Верхний слой'],map['Поверхность масла'])
+  map['Верхний слой.001']=map['Верхний слой'].clone()
+  map['Поверхность масла.001']=map['Поверхность масла'].clone()
+  mesh.add(map['Верхний слой'],map['Поверхность масла'],map['Верхний слой.001'],map['Поверхность масла.001'])
   for(const [name,o] of Object.entries(map)){
    if(name.startsWith('Деление')&&o.position.y>2.4&&o.position.y<3.36){
     const tick=o.clone();tick.position.y+=1;mesh.add(tick);map[name+' верх']=tick
@@ -181,13 +183,14 @@ function place(el,pos,dx=0,dy=0){
 }
 
 const liquids={
- 1000:['Вода',0x128feb,0x52ecff],1030:['Морская вода',0x008f9e,0x51ffe0],
+ 800:['Керосин',0xe0514a,0xffab8b],1000:['Вода',0x128feb,0x52ecff],1030:['Морская вода',0x008f9e,0x51ffe0],
  1260:['Глицерин',0xa94fa5,0xffaffa],920:['Подсолнечное масло',0xf3a318,0xffe682]
 }
 function hydro(v,oil){
- const [a,b,rho,k,L,R,h=0]=v,head=(oil||0)*h/rho
+ const [a,b,rho,k,L,R,h=0,t=0]=v
+ const heads=oil?[oil[0]*h/rho,oil[1]*t/rho]:[0,0],head=heads[0]-heads[1]
  const left=(a*L+b*R-head*R)/(L+R),right=left+head
- return {left,right,head,h,ok:a+h<=4.000001&&left>=.399999&&left+h<=4.000001&&right<=4.000001}
+ return {left,right,head,heads,layers:[h,t],ok:a+h<=4.000001&&b+t<=4.000001&&left>=.399999&&right>=.399999&&left+h<=4.000001&&right+t<=4.000001}
 }
 function extendFrame(r,lift){
  if(r.lift===lift)return
@@ -361,15 +364,13 @@ function simulate(r,dt){
   example=stuck?'Fтр ≈ '+num(F)+' Н ≤ '+num(d*N)+' Н,  a = 0':'Fтр ≈ '+num(d)+' · '+num(N)+' ≈ '+num(F)+' Н'
   out=returning?Array(8).fill('—'):[num(A,A>0&&A<.01?4:2)+' м/с²',num(min(t,time)*A)+' м/с',num(c*(1-u)*S)+' м',num(b*g*c*S*(1-u))+' Дж',num(b*A*c*u)+' Дж',num(F*c*u)+' Дж',num(N)+' Н',num(F)+' Н']
  }else{
-  const [,,,,capL,capR]=r.values,sum=capL+capR,{left,right,head,h:layer}=hydro(r.values,r.oil)
+  const [,,,,capL,capR]=r.values,sum=capL+capR,{left,right,head,heads,layers}=hydro(r.values,r.oil)
   const base=liquids[c]||['Раствор',0x2d98c4,0x9feaff]
-  const top=m['Верхний слой'],surface=m['Поверхность масла']
-  top.visible=surface.visible=!!layer
   for(let key of ['Столб воды','Столб воды.001','Проток'])m[key].material=paint(base[1])
   for(let key of ['Зеркало воды','Зеркало воды.001'])m[key].material=paint(base[2],true)
   const end=7/d,returning=!r.free&&t>end
   const diff=(a-b+head)*(returning?smooth(clamp((t-end-.3)/1.1,0,1)):(Math.exp(-t*d)-Math.exp(-7))/(1-Math.exp(-7)))
-  const levels=r.levels=[left+diff*capR/sum,right-diff*capL/sum],pressures=levels.map((h,j)=>c*g*(h-.17+(j?0:head)))
+  const levels=r.levels=[left+diff*capR/sum,right-diff*capL/sum],pressures=levels.map((h,j)=>c*g*(h-.17+heads[j]))
   if(r.sizes!==capL+':'+capR){
    r.sizes=capL+':'+capR
    for(const [name,o] of Object.entries(m)){
@@ -406,25 +407,32 @@ function simulate(r,dt){
     if($('forces').checked)annotate(num(pressures[j]*.01,1)+' Н',j?.76:-.76,1.14,abs(delta)<1||side===j?'#75ffe0':'#dedff2')
    }
   }
-  if(layer){
-   const water=m['Столб воды']
-   top.position.set(water.position.x,.45+levels[0]+layer/2,0)
+  for(let j=0;j<2;j++){
+   const suffix=sideName(j),water=m['Столб воды'+suffix],top=m['Верхний слой'+suffix],surface=m['Поверхность масла'+suffix],layer=layers[j]
+   top.visible=surface.visible=!!layer
+   if(!layer)continue
+   const fluid=liquids[r.oil[j]]
+   top.position.set(water.position.x,.45+levels[j]+layer/2,0)
    top.scale.set(water.scale.x,layer,1)
-   top.material=paint(liquids[r.oil][1])
-   surface.position.set(water.position.x,.45+levels[0]+layer,0)
-   surface.scale.x=water.scale.x;surface.material=paint(liquids[r.oil][2],true)
+   top.material=paint(fluid[1])
+   surface.position.set(water.position.x,.45+levels[j]+layer,0)
+   surface.scale.x=water.scale.x;surface.material=paint(fluid[2],true)
    if(selected){
-    annotate('Масло',water.position.x,.45+levels[0]+layer/2,'#ffde82')
-    annotate(base[0],m['Столб воды.001'].position.x,.45+levels[1]/2,'#e1faff')
+    annotate(r.oil[j]===920?'Масло':fluid[0],water.position.x,.45+levels[j]+layer/2,'#fff0c8')
+    annotate(base[0],water.position.x,.45+levels[j]/2,'#e1faff')
    }
   }
-  for(let n in m)if(n.startsWith('Уровень'))m[n].position.y=.45+right
+  for(let n in m)if(n.startsWith('Уровень'))m[n].position.y=.45+right+layers[1]
   if(returning)status='Возврат к началу'
   example='p₁ ≈ '+c+' · 9,81 · '+num(levels[0]-.17,3)+' ≈ '+num(pressures[0],0)+' Па'
   out=[...levels.map(h=>num(h)+' м'),...pressures.map(P=>num(P/1000)+' кПа'),num(right)+' м',num(levels[0]*capL/4,3)+' м³',num(levels[1]*capR/4,3)+' м³']
-  if(layer){
+  if(r.oil){
    example='p₁ ≈ '+num(pressures[0]/1000)+' кПа   ·   p₂ ≈ '+num(pressures[1]/1000)+' кПа'
-   out[0]=num(levels[0]+layer)+' м';out[4]=num(layer-head,3)+' м';out[5]=num((levels[0]+layer)*capL/4,3)+' м³';out.push(num(layer*capL/4,3)+' м³')
+   out[4]=num(abs(layers[0]-layers[1]-head),3)+' м'
+   for(let j=0;j<2;j++){
+    const total=levels[j]+layers[j],area=(j?capR:capL)/4
+    out[j]=num(total)+' м';out[5+j]=num(total*area,3)+' м³';out.push(num(layers[j]*area,3)+' м³')
+   }
   }
  }
  if(!selected)return
@@ -453,33 +461,51 @@ const equations=[
  'p — давление жидкости в паскалях без учёта атмосферы. ρ — плотность в кг/м³. h — глубина точки измерения в метрах. Для левого сосуда h = высота воды слева − 0,17 м. 1 кПа = 1000 Па. Сила давления F = p · S. Площадь сечения S равна вместимости сосуда, делённой на его высоту. Общий уровень h = (S₁h₁ + S₂h₂) / (S₁ + S₂), где h₁ и h₂ — начальные высоты воды.']
 ]
 function liquidUI(r){
- const dual=!!r.oil
- const area=$('liquid')
- area.innerHTML='<div class="row"><button id="one">Одна жидкость</button><button id="two">Две жидкости</button></div><label>'+(dual?'Нижняя жидкость':'Жидкость')+'<select id="baseFluid">'+Object.entries(liquids).filter(([k])=>!dual||+k>920).map(([k,v])=>'<option value="'+k+'">'+v[0]+' · '+k+' кг/м³</option>').join('')+'</select></label>'+(dual?'<div class="oil">Слева сверху · масло 920 кг/м³</div>':'')
- $(dual?'two':'one').className='active'
- $('baseFluid').value=r.values[2]
- $('baseFluid').onchange=e=>{
-  r.values[2]=+e.target.value
-  if(dual&&!hydro(r.values,r.oil).ok){r.values[0]=r.values[1]=1.7}
-  openLab(4)
+ const dual=!!r.oil,area=$('liquid')
+ function choice(id,label,value,filter){
+  return '<label>'+label+'<select id="'+id+'">'+Object.entries(liquids).filter(([k])=>filter(+k)).map(([k,v])=>'<option value="'+k+'" '+(+k===value?'selected':'')+'>'+v[0]+' · '+k+' кг/м³</option>').join('')+'</select></label>'
  }
- $('one').onclick=()=>{r.oil=0;r.values.length=6;openLab(4)}
+ area.innerHTML='<div class="row"><button id="one">Один слой</button><button id="two">Два слоя</button></div>'+choice('baseFluid',dual?'Общая нижняя жидкость':'Жидкость',r.values[2],k=>!dual||k>920)
+ $(dual?'two':'one').className='active'
+ const warn=document.createElement('div')
+ warn.className='oil'
+ function refresh(){
+  r.free=false;r.t=0;playing=true;updateButtons();simulate(r,0);warn.textContent=''
+ }
+ $('baseFluid').onchange=e=>{
+  const v=r.values.slice();v[2]=+e.target.value
+  if(dual&&!hydro(v,r.oil).ok){e.target.value=r.values[2];warn.textContent='Измените высоты слоёв, чтобы жидкость не перелилась.';return}
+  r.values[2]=v[2];showValues();refresh()
+ }
+ $('one').onclick=()=>{r.oil=null;r.values.length=6;openLab(4)}
  $('two').onclick=()=>{
   if(dual)return
-  if(r.oil)return
-  r.oil=920
-  if(r.values[2]<=920)r.values[2]=1000
-  r.values[6]=min(1.4,4-r.values[0]);if(r.values[6]<.1||!hydro(r.values,r.oil).ok){r.values[0]=r.values[1]=1.65;r.values[6]=1.4}
+  r.oil=[920,800]
+  if(r.values[2]<=920){r.oil[0]=r.values[2];r.values[2]=1000}
+  r.values[6]=1.25;r.values[7]=.65
+  if(!hydro(r.values,r.oil).ok)r.values[0]=r.values[1]=1.65
   openLab(4)
  }
  $('param2').parentElement.hidden=true
  $('dragTip').innerHTML=icon('mouse')+'Перетащите жидкость вверх или вниз'
- $('note').textContent='Стрелки показывают силы давления на одинаковые площадки по 100 см². Деление — 0,1 м. Цвета условные. Плотности округлены.'+(dual?' Масло остаётся над нижней жидкостью слева.':' Высота сосудов 4 м.')
+ $('note').textContent='Стрелки показывают силы давления на одинаковые площадки по 100 см². Деление — 0,1 м. Цвета условные. Плотности округлены.'
  if(dual){
-  $('formula').querySelector('.eq').innerHTML='p₁ = ρ₁gh₁ + ρ₂gh₂'
-  $('formula').querySelector('details p').textContent='Слева складываются давления двух слоёв. h₁ — глубина под границей жидкостей, h₂ — толщина масла. В равновесии давления на одной высоте равны, а свободная поверхность масла выше. Уровни в полях задают высоту нижней жидкости. Пунктир показывает конечный уровень справа.'
+  for(let j=0;j<2;j++){
+   const id='upper'+j
+   area.insertAdjacentHTML('beforeend',choice(id,j?'Сверху справа':'Сверху слева',r.oil[j],k=>k<=920))
+   const field=$('param'+(6+j)).parentElement
+   area.append(field)
+   $(id).onchange=e=>{
+    const next=r.oil.slice();next[j]=+e.target.value
+    if(!hydro(r.values,next).ok){e.target.value=r.oil[j];warn.textContent='Измените высоты слоёв, чтобы жидкость не перелилась.';return}
+    r.oil=next;refresh()
+   }
+  }
+  $('formula').querySelector('.eq').innerHTML='p = ρ₁gh₁ + ρ₂gh₂'
+  $('formula').querySelector('details p').textContent='В каждом сосуде складываются давления двух слоёв. Нижняя жидкость общая и перетекает через канал. Верхние слои не смешиваются с нижним и сохраняют свой объём. В равновесии давления на одной высоте равны. Пунктир показывает конечный уровень справа.'
   $('dragTip').innerHTML=icon('mouse')+'Потяните один из слоёв'
  }
+ area.append(warn)
 }
 const tips=['Шар — угол · Бирюзовая точка — длина','Потяните груз вверх или вниз','Грузы — плечи · Балка — наклон','Ползун — путь · Доска — угол','Потяните воду вверх или вниз']
 const plain=v=>String(+v.toFixed(3)).replace('.',',')
@@ -555,7 +581,7 @@ function openLab(i){
  $('crumb').textContent=hall?'Виртуальная лаборатория':settings[i][0]
  if(!hall){
   let [,title,formula,params,metrics,note]=settings[i]
-  if(i===4&&lab().oil){params=params.map(v=>v.slice());params[0][0]='Нижний слой слева';params.push(['Толщина масла','м',.1,2.5,.1,1.4]);metrics=metrics.slice();metrics[4]='Разница в равновесии';metrics.push('Объём масла')}
+  if(i===4&&lab().oil){params=params.map(v=>v.slice());params[0][0]='Нижний слой слева';params[1][0]='Нижний слой справа';params.push(['Толщина слева','м',.1,2.5,.1,1.25],['Толщина справа','м',.1,2.5,.1,.65]);metrics=metrics.slice();metrics[4]='Разница в равновесии';metrics.push('Верхний слой слева','Верхний слой справа')}
   $('sidebar').scrollTop=0;$('name').textContent=title;$('formula').innerHTML='<div class="law">'+formula+'</div><div class="eq">'+equations[i][0]+'</div><div id="example"></div><details><summary>Обозначения и единицы</summary><p>'+equations[i][1]+'</p><p>g = 9,81 м/с² — ускорение свободного падения. Значения на экране округлены.</p></details>';$('counter').textContent='ОПЫТ  0'+(i+1)+' / 05';$('note').textContent=note
   $('dragTip').innerHTML=icon('mouse')+tips[i];$('dragTip').classList.remove('held')
   $('measures').innerHTML=metrics.map((name,j)=>'<div class="row metric">'+name+'<b id="value'+j+'"></b></div>'+((i===2&&j<2||i===3&&j>=3&&j<6)?'<div class="track"><div id="bar'+(i===2?j:j-3)+'"></div></div>':'')).join('')
@@ -566,8 +592,8 @@ function openLab(i){
    $('auto').onclick=()=>{r.auto=true;r.free=false;r.t=0;playing=true;updateButtons()}
    $('balance').onclick=()=>{r.auto=false;r.free=false;r.values=stages[0].slice();showValues();updateButtons()}
   }
-  numeric(params,r)
-  $('liquid').hidden=i!==4;if(i===4)liquidUI(r)
+  $('liquid').replaceChildren();numeric(params,r)
+  $('liquid').hidden=i!==4;if(i===4)liquidUI(r);else $('liquid').replaceChildren()
  }
  updateButtons();layout();if(!hall)simulate(lab(),0)
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('canvas').animate([{opacity:.5,transform:'scale('+(hall?1.12:.84)+')'},{opacity:1,transform:'scale(1)'}],{duration:390,easing:'ease-out'})
@@ -600,7 +626,7 @@ function pick(e){
  for(const r of rigs)if(ray.intersectObject(r.base,true).some(hit=>hit.object.visible&&hit.object.geometry!==undefined))return r.i
  return -1
 }
-const targets=[['Груз маятника','Рукоятка'],['Груз | центр массы (COM)'],['Груз','Груз.001','Коромысло'],['Ползун','Направляющая'],['Столб воды','Столб воды.001','Зеркало воды','Зеркало воды.001','Верхний слой']]
+const targets=[['Груз маятника','Рукоятка'],['Груз | центр массы (COM)'],['Груз','Груз.001','Коромысло'],['Ползун','Направляющая'],['Столб воды','Столб воды.001','Зеркало воды','Зеркало воды.001','Верхний слой','Верхний слой.001','Поверхность масла','Поверхность масла.001']]
 function hitObject(e){
  if(active<0)return null
  const b=canvas.getBoundingClientRect()
@@ -650,7 +676,7 @@ function moveObject(e){
   else r.values[2]=clamp(3-x*cos(angle)+(y-1.13-3*sin(angle))*sin(angle),0,6)
  }else{
   const side=index%2,other=1-side,ratio=side?h/l:l/h
-  const ceiling=[4-(initial[6]||0),4]
+  const ceiling=[4-(initial[6]||0),4-(initial[7]||0)]
   const change=clamp(delta.y,max(.4-levels[side],(levels[other]-ceiling[other])/ratio),min(ceiling[side]-levels[side],(levels[other]-.4)/ratio))
   r.values[side]=clamp(levels[side]+change,.4,4)
   r.values[other]=clamp(levels[other]-change*ratio,.4,4)

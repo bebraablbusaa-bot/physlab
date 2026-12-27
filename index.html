@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ФизЛаб · Виртуальная лаборатория</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--a:#53edcf;--t:#edf5ff;--mut:#9aafc9;--line:#ffffff1a;--panel:#101d2e}
+body{margin:0;color:var(--t);background:#09111d;font:15px "Segoe UI",Arial,sans-serif;overflow:hidden} button,input,select{font:inherit;color:inherit;accent-color:var(--a)} button,select{cursor:pointer;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;border-radius:10px;font-weight:550;transition:background .18s,color .18s}button:hover,select:hover{background:#ffffff14;color:var(--a)} button:focus-visible,select:focus-visible{outline:2px solid var(--a)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none} [hidden]{display:none!important}
+header{height:68px;display:flex;align-items:center;padding:0 3vw;background:#0b1524;border-bottom:1px solid var(--line);gap:20px;position:relative;z-index:4}
+#logo{font-size:23px;font-weight:750;letter-spacing:-.7px;padding:0}#logo svg{width:36px;height:36px;color:var(--a);stroke-width:1.3}
+#crumb{border-left:1px solid #354356;padding:5px 0 5px 21px;color:#afc2d9;font-size:15px}
+.push{margin-left:auto} #help{color:#d1dfed;font-size:14px} .outline{border:1px solid #ffffff24}
+main{height:calc(100dvh - 68px);display:flex}#view{flex:1;position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#244261,#101d30 68%,#091424)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#labels,#vectors{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:white;background:#0c1c2ef5;border:1px solid #6c91b883;box-shadow:0 5px 18px #02071159;pointer-events:auto;font-size:clamp(13px,1.12vw,18px);padding:10px 14px;gap:11px;border-radius:12px}
+.tag span{font-size:12px;color:var(--a);font-weight:700;letter-spacing:.7px} .tag svg{width:16px;height:16px;color:#a6c4dc}
+.tag:hover,.tag.hot{border-color:var(--a);background:#123439;box-shadow:0 0 28px #32edcd40;color:white}
+#tools,#playbar,#home,#intro{position:absolute;z-index:2}#intro{top:26px;left:0;right:0;text-align:center;pointer-events:none}
+#intro h1{font-size:clamp(24px,2.2vw,38px);font-weight:650;letter-spacing:-.8px;margin:0 0 6px}
+#intro div{color:#b4cbe0;font-size:15px}
+#tools{bottom:22px;right:24px;display:flex;align-items:center;gap:2px;border-radius:13px;border:1px solid #ffffff24;background:#0b182ae8;padding:4px}
+#tools button{padding:9px}#tools button:last-child{border-left:1px solid var(--line);border-radius:0 8px 8px 0}
+#hint{position:absolute;bottom:33px;left:3vw;display:flex;align-items:center;gap:10px;color:#c3d6e8;font-size:14px;pointer-events:none}
+#home{left:22px;top:20px;background:#0b1728cc;font-size:14px}
+#playbar{bottom:22px;left:22px;display:flex;align-items:center;background:#0b182af0;border:1px solid #ffffff25;border-radius:14px;gap:8px;padding:6px;max-width:calc(100% - 205px)}
+.primary{background:var(--a);color:#082732}.primary:hover{color:#062333;background:#9af7df}
+#playbar select{background:#172a40;font-size:14px}#clock{font-variant-numeric:tabular-nums;min-width:60px;text-align:center;font-size:14px}
+#progress{width:clamp(70px,12vw,230px);min-width:40px}
+#sidebar{width:clamp(345px,28vw,440px);padding:24px 25px;background:var(--panel);overflow:auto;border-left:1px solid var(--line);scrollbar-width:thin}
+#sidebar h2{margin:6px 0 11px;font-size:26px;letter-spacing:-.6px;line-height:1.12}
+#counter{font-size:12px;color:var(--a);font-weight:700;letter-spacing:1.4px}
+#choose{display:flex;align-items:center;gap:4px}#choose button{padding:6px}
+#formula{color:#e0eafa;background:#1a3047;padding:11px 14px;border-radius:10px;font-size:18px;font-family:Cambria,Georgia,serif}
+#params label{display:block;margin:16px 0}#params label div,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}output{color:var(--a);font-weight:650;font-variant-numeric:tabular-nums}input[type=range]{cursor:pointer;width:100%;height:16px;margin:9px 0 0}
+#measures{margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.metric{font-size:14px;color:#b8cce4;margin:8px 0}.metric b{font-variant-numeric:tabular-nums;color:#fff;font-size:15px;font-weight:600}
+#note{line-height:1.47;color:#adc2d8;font-size:14px}
+.check{display:flex;gap:7px;align-items:center;font-size:14px;cursor:pointer}.check input{width:17px;height:17px;margin:0}#reset{font-size:13px;padding:8px;color:#b4d2ec}
+#preset{display:flex;gap:6px;flex-wrap:wrap}#preset button{font-size:13px;padding:7px 10px;background:#233b55}#preset .active{color:var(--a);background:#134043}
+.vlabel{position:absolute;transform:translate(-50%,-50%);font-size:14px;font-weight:650;text-shadow:0 1px 5px #071422;background:#081628d9;padding:2px 6px;border-radius:5px;white-space:nowrap}
+dialog{background:var(--panel);color:white;border:1px solid #465975;max-width:min(490px,94%);border-radius:20px;padding:26px}dialog::backdrop{background:#050a14bb}dialog h2{margin:0}dialog p{line-height:1.55;color:#c7daee}#status{position:absolute;right:20px;top:28px;color:var(--a);font-weight:600;font-size:14px}
+@media(max-height:730px){#intro{top:12px}#sidebar{padding:13px 20px}#params label{margin:10px 0}#note{margin:9px 0}#sidebar h2{font-size:23px}#tools,#playbar{bottom:12px}#hint{bottom:24px}}
+@media(max-width:940px){#playbar{max-width:calc(100% - 20px);left:10px;bottom:10px;gap:2px}#tools{right:12px}.focus #tools{top:15px;bottom:auto}#status{top:71px}#playbar button{padding:8px}#sidebar{width:320px;padding:16px}#progress{width:65px}}
+@media(max-width:730px){header{height:54px;padding:0 12px;gap:8px}#logo{font-size:19px}#logo svg{width:29px}#crumb,#help span,#hint{display:none}main{height:calc(100dvh - 54px);flex-direction:column}#sidebar{width:100%;height:48%;border-top:1px solid var(--line)}.tag{font-size:12px;padding:7px;gap:4px}.tag svg,.tag span{display:none}#intro{top:15px}#intro div{font-size:13px}#home{left:10px;top:10px}#playbar{left:50%;transform:translateX(-50%);width:max-content}.focus #tools{top:9px}.focus #tools button{padding:6px}#status{top:55px;font-size:12px}.vlabel{font-size:11px}#sidebar h2{font-size:21px}}
+.track{height:4px;background:#23384e;overflow:hidden;border-radius:4px;margin:-2px 0 8px}.track div{height:100%;background:#ffbd55}.track #bar1{background:#45c2fb}
+#params label:last-child{margin-bottom:10px}#measures{margin-top:11px;padding-top:6px}
+@media(min-width:941px) and (max-height:850px){#sidebar{padding:16px 21px}#params label{margin:12px 0}#note{margin:10px 0}#sidebar h2{font-size:23px}}
+@media(max-height:720px){#hint{font-size:12px;bottom:15px;left:15px}}
+#formula{padding:10px 12px;font:14px "Segoe UI",Arial,sans-serif}
+.law{font-weight:600;color:#d9e8fb}.eq{font:italic 22px Cambria,Georgia,serif;margin:5px 0}.eq sub{font:14px "Segoe UI",Arial,sans-serif}.eq math{font-size:21px}
+#example{white-space:pre-line;font-size:13px;font-variant-numeric:tabular-nums;color:#78f3d9;line-height:1.55}
+summary{cursor:pointer;margin-top:5px;color:#b9d1ef;font-size:13px}summary:hover{color:white}details p{line-height:1.45;margin:8px 0}
+#sidebar{scrollbar-color:#466481 transparent}
+@media(min-width:941px){#params label{margin:11px 0}#params input{margin-top:5px}#sidebar{padding:15px 20px}#sidebar h2{margin:3px 0 9px}#measures{margin-top:10px}.metric{margin:6px 0}}
+#bar2{background:#db82ff}#value7{color:#edb6ff}</style></head>
+<body>
+<header><button id="logo" title="Главный зал"><svg viewBox="0 0 36 36"><ellipse cx="18" cy="18" rx="17" ry="6"/><ellipse cx="18" cy="18" rx="17" ry="6" transform="rotate(60 18 18)"/><ellipse cx="18" cy="18" rx="17" ry="6" transform="rotate(-60 18 18)"/><circle fill="currentColor" cx="18" cy="18" r="2"/></svg>ФизЛаб</button><div id="crumb">Виртуальная лаборатория</div><button id="help" class="push" title="Как пользоваться" data-icon="help"><span>Как пользоваться</span></button><button class="outline" id="full" title="На весь экран" data-icon="full"></button></header>
+<main><section id="view"><canvas id="canvas"></canvas><div id="intro"><h1>Зал экспериментов</h1><div>Выберите установку, чтобы начать опыт</div></div><div id="labels"></div><div id="vectors"></div>
+<button class="outline" id="home" data-icon="back" hidden>В зал</button><div id="status"></div>
+<div id="hint" data-icon="mouse">Вращайте мышью · Колесо для масштаба</div>
+<div id="tools"><button id="minus" data-icon="minus" title="Отдалить"></button><button id="plus" data-icon="plus" title="Приблизить"></button><button id="center" data-icon="center" title="Исходный ракурс"></button></div>
+<div id="playbar" hidden><button class="primary" id="play"></button><button id="restart" title="К началу" data-icon="restart"></button><span id="clock"></span><input id="progress" type="range" min="0" max="1000" step="1" value="0" aria-label="Ход опыта"><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5" selected>0,5×</option><option value="1">1×</option><option value="2">2×</option></select></div>
+</section>
+<aside id="sidebar" hidden><div id="choose"><span id="counter"></span><button class="push" id="prev" title="Предыдущий опыт" data-icon="prev"></button><button id="next" title="Следующий опыт" data-icon="next"></button></div>
+<h2 id="name"></h2><div id="formula"></div><div id="params"></div><div id="preset"></div>
+<div id="measures"></div><p id="note"></p>
+<div class="row"><label class="check"><input type="checkbox" id="forces" checked>Векторы сил</label><button id="reset" data-icon="restart">Сбросить</button></div></aside></main>
+<dialog id="guide"><div class="row"><h2>Как провести опыт</h2><button id="close" title="Закрыть" data-icon="close"></button></div>
+<p>Выберите в зале установку или её название. Потяните мышью, чтобы рассмотреть модель под углом. Колесо меняет масштаб.</p>
+<p>Измените параметры ползунками. Для точной настройки используйте стрелки клавиатуры. Поставьте опыт на паузу и передвиньте указатель времени для разбора отдельного момента.</p>
+<p>Грузы на каждой установке имеют постоянную плотность. При увеличении массы вдвое объём удваивается, а длина, ширина и высота увеличиваются примерно на 26%.</p><p>Время на шкале — физическое. При скорости 0,5× одна секунда опыта длится две секунды. В рычаге изменение ползунка включает ручное управление.</p>
+<p>Красные стрелки — силы тяжести, зелёные — натяжение, упругость или реакция опоры. Фиолетовая стрелка на горке показывает силу трения. В сосудах показаны две силы давления.</p>
+<p>Пробел — пауза. Esc — вернуться в зал. Клавиши 1–5 открывают опыты.</p><button class="primary" id="ok">Понятно</button></dialog>
+<script src="three.min.js"></script><script>window.__physlabRawParts=[];</script><script src="raw-01.js"></script><script src="raw-02.js"></script><script src="raw-03.js"></script><script src="raw-04.js"></script><script src="raw-05.js"></script><script src="raw-06.js"></script><script src="raw-07.js"></script><script src="raw-08.js"></script><script src="raw-09.js"></script><script src="raw-10.js"></script><script src="raw-11.js"></script><script src="raw-12.js"></script><script src="raw-13.js"></script><script src="raw-14.js"></script><script src="raw-15.js"></script><script src="raw-16.js"></script><script src="raw-17.js"></script><script src="app.js"></script></body></html>

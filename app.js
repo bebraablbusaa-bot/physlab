@@ -135,7 +135,7 @@ function stroke(a,b){return 1.18+a*g/b}
 function bounds(i,v){
  const [a,b,c,d,l,h]=v
  if(i===0){
-  const lift=1.65,width=3.15+2*max(0,a*abs(sin(b*rad))-.72)
+  const lift=max(1.65,a-.9),width=3.15+2*max(0,a*abs(sin(b*rad))-.72)
   return [5.95+lift,max(5.46,width+.65),2.05+lift/2,min(.82,3.98/width,3.8/(4.35+lift)),lift]
  }
  if(i===1){
@@ -184,6 +184,8 @@ function place(el,pos,dx=0,dy=0){
 
 let centimeters=false
 try{centimeters=localStorage.getItem('physLab.length')==='cm'}catch{}
+function sizeUnit(){return centimeters?.1:1}
+function vol(v){return num(v,3)+(centimeters?' л':' м³')}
 function dist(v){return plain(v*(centimeters?100:1))+(centimeters?' см':' м')}
 function rate(v,acc=false){return num(v*(centimeters?100:1),acc&&v>0&&v<.01?4:2)+(centimeters?' см/с':' м/с')+(acc?'²':'')}
 const liquids={
@@ -207,12 +209,13 @@ function extendFrame(r,lift){
  }
 }
 function pendulum(r,L,ang){
- let key=L+':'+ang+':'+!!r.free
+ const length=L*sizeUnit()
+ let key=length+':'+ang+':'+!!r.free
  if(key===r.pkey)return
  r.pkey=key
  let a=1,b=cos(ang/2)
  for(let i=0;i<6;i++)[a,b]=[(a+b)/2,sqrt(a*b)]
- const P=2*PI*sqrt(L/g)/a,h=(r.free?12:P)/2048,acc=(q,v)=>-g/L*sin(q)-(r.free?1.38*v:0)
+ const P=2*PI*sqrt(length/g)/a,h=(r.free?12:P)/2048,acc=(q,v)=>-g/length*sin(q)-(r.free?1.38*v:0)
  r.P=P;r.qs=[];r.vs=[]
  let q=ang,v=0
  for(let i=0;i<=2048;i++){
@@ -229,14 +232,14 @@ function pendulum(r,L,ang){
   }
   if(name.startsWith('След')){
    let n=Number(name.split('.')[1]||0),q=ang*(n-12)/12
-   o.position.set(L*sin(q),3.83+1.65-L*cos(q),-.24)
+   o.position.set(L*sin(q),3.83+max(1.65,L-.9)-L*cos(q),-.24)
   }
  }
 }
 function incline([angle,m,s,mu]){
  const q=angle*rad,S=sin(q),C=cos(q),N=m*g*C
  const stuck=S<=mu*C,F=stuck?m*g*S:mu*N,A=stuck?0:g*(S-mu*C)
- return {q,S,C,N,F,A,stuck,time:stuck?0:sqrt(2*s/A)}
+ return {q,S,C,N,F,A,stuck,time:stuck?0:sqrt(2*s*sizeUnit()/A)}
 }
 function cycle(r){
  let [a,b,c,k]=r.values
@@ -248,6 +251,7 @@ function cycle(r){
 const stages=[[.8,1.5,1.2,1],[1.2,1.5,1.2,1],[1.2,1,1.2,1],[1.2,1,1.2,1.5],[1.2,1,.8,1.5],[.8,1.5,1.2,1]]
 function simulate(r,dt){
  let {i,map:m}=r,selected=active===i,manual=i===2&&!r.auto&&!r.free,p=cycle(r)
+ const unit=sizeUnit(),distance=n=>dist(n*unit)
  const fit=bounds(i,r.values),lift=fit[4]
  if(i<2)extendFrame(r,lift)
  if(selected&&!r.held&&r.fit!==fit.join()){
@@ -286,15 +290,17 @@ function simulate(r,dt){
   let j=t/p*2048,k=min(2047,Math.floor(j)),q=r.qs[k]+(r.qs[k+1]-r.qs[k])*(j-k)
   let v=r.vs[k]+(r.vs[k+1]-r.vs[k])*(j-k)
   if(r.free&&t>=p)q=v=0
-  let x=-a*sin(q),y=3.83+lift-a*cos(q),v2=(a*v)**2,F=c*(g*cos(q)+v2/a)
+  const length=a*unit
+  let x=-a*sin(q),y=3.83+lift-a*cos(q),v2=(length*v)**2,F=c*(g*cos(q)+v2/length)
   m.Рукоятка.position.set(0,-a*.5,0)
-  mark(dist(a),x*.5+.4,3.83+lift-a*cos(q)*.5)
-  m['Ось'].rotation.z=-q;m['Груз маятника'].position.y=-a;m['Груз маятника'].scale.setScalar(Math.cbrt(c))
+  m.Рукоятка.scale.setScalar(min(1,a*1.35))
+  mark(distance(a),x*.5+.4,3.83+lift-a*cos(q)*.5)
+  m['Ось'].rotation.z=-q;m['Груз маятника'].position.y=-a;m['Груз маятника'].scale.setScalar(Math.cbrt(c)*min(1,a*.94))
   m['Нить маятника'].position.y=-a/2;m['Нить маятника'].scale.y=a
   let scale=min(.055,1/(c*g),.8*a/(c*g*(3-2*cos(b*rad))))
   force('mg',x,y,PI,c*g*scale);force('T',x,y,-q,F*scale)
-  example='T ≈ 2π · √('+plain(a)+' / 9,81) ≈ '+num(2*PI*sqrt(a/g))+' с'
-  out=[num(r.free?2*PI/sqrt(g/a-.69**2):r.P)+' с',num(-q/rad,1)+'°',rate(sqrt(v2)),num(F)+' Н',num(c*g)+' Н']
+  example='T ≈ 2π · √('+plain(length)+' / 9,81) ≈ '+num(2*PI*sqrt(length/g))+' с'
+  out=[num(r.free?2*PI/sqrt(g/length-.69**2):r.P)+' с',num(-q/rad,1)+'°',rate(sqrt(v2)),num(F)+' Н',num(c*g)+' Н']
  }else if(i===1){
   const size=Math.cbrt(a),rest=2.2815625+lift-.285*(size-1),eq=a*g/b,w=sqrt(b/a),beta=r.free?.8:0,wd=sqrt(w*w-beta*beta)
   const amp=r.free&&t>=p?0:c/100*Math.exp(-beta*t),x=eq+amp*(cos(wd*t)+beta/wd*sin(wd*t)),y=rest-x,F=x*b
@@ -314,8 +320,8 @@ function simulate(r,dt){
    ;[a,b,c,d]=r.values
    if(selected)showValues()
   }
-  const M=a*g*b,N=c*g*d,target=clamp((N-M)/23,-16*rad,16*rad)
-  const omega=sqrt(23/(a*b*b+c*d*d)),decay=.65*omega,osc=sqrt(omega**2-decay**2)
+  const M=a*g*b*unit,N=c*g*d*unit,target=clamp((N-M)/(23*unit),-16*rad,16*rad)
+  const omega=sqrt(23/(unit*(a*b*b+c*d*d))),decay=.65*omega,osc=sqrt(omega**2-decay**2)
   const q=r.free&&t<p?clamp(target+(r.startTilt-target)*Math.exp(-decay*t)*(cos(osc*t)+decay/osc*sin(osc*t)),-16*rad,16*rad):target
   const reach=max(1.6,b,d),factor=min(.265,.87/(a+c),.32/max(a,c))
   m['Коромысло'].rotation.z=-q
@@ -326,15 +332,15 @@ function simulate(r,dt){
    m['Подвес'+suffix].position.set(x,y,0);m['Груз'+suffix].scale.setScalar(Math.cbrt(mass))
    const l=m['Плечо'+suffix],mark=m['Проекция'+suffix]
    l.position.x=x/2;l.scale.x=abs(x);mark.position.set(x,(y+2.7)/2,.26);mark.scale.y=2.7-y;l.position.y=2.7
-   annotate(dist(abs(x)),x/2,2.86,'#72ceff')
+   annotate(distance(abs(x)),x/2,2.86,'#72ceff')
    annotate(num(mass)+' кг',x+(j?.66:-.66),y-.33,'#ffcb71')
    force('F'+(j+1),x,y-.36,PI,factor*mass)
   }
   const rail=m.Коромысло
   for(const o of rail.children)if(o.userData.mark!=null){o.position.x=o.userData.mark/rail.scale.x;o.visible=abs(o.userData.mark)<reach+.29}
-  for(let n=-2;n<=2;n++)if(abs(n)<reach+.27)mark(dist(abs(n)),n*cos(q),1.78-n*sin(q)+.19,.25)
+  for(let n=-2;n<=2;n++)if(abs(n)<reach+.27)mark(distance(abs(n)),n*cos(q),1.78-n*sin(q)+.19,.25)
   status=r.free&&abs(q-target)>.002?'Отклонение балки':abs(M-N)<.005?'Равновесие':M>N?'Перевес слева':'Перевес справа'
-  example='M₁ ≈ '+num(a)+' · 9,81 · '+plain(b)+' ≈ '+num(M)+' Н·м\nM₂ ≈ '+num(c)+' · 9,81 · '+plain(d)+' ≈ '+num(N)+' Н·м'
+  example='M₁ ≈ '+num(a)+' · 9,81 · '+plain(b*unit)+' ≈ '+num(M)+' Н·м\nM₂ ≈ '+num(c)+' · 9,81 · '+plain(d*unit)+' ≈ '+num(N)+' Н·м'
   out=[num(M)+' Н·м',num(N)+' Н·м',num(abs(q/rad),1)+'°',num(g*(a+c))+' Н']
  }else if(i===3){
   const {q,S,C,N,F,A,stuck,time}=incline(r.values),height=1.13+3*S
@@ -345,7 +351,7 @@ function simulate(r,dt){
   m['Ползун'].scale.setScalar(size)
   const rail=m['Направляющая'];rail.rotation.z=-q;rail.position.y=height;rail.scale.x=7.1/4.62
   for(const o of rail.children)if(o.userData.mark!=null)o.position.x=o.userData.mark/rail.scale.x
-  for(let n=0;n<=6;n++)if(W>570||n%2===0)mark(dist(n),(n-3)*C-.32*S,height-(n-3)*S-.32*C,.45)
+  for(let n=0;n<=6;n++)if(W>570||n%2===0)mark(distance(n),(n-3)*C-.32*S,height-(n-3)*S-.32*C,.45)
   const baseWidth=max(5.38,7.1*C+.55);m['Подиум'].scale.x=m['Синяя вставка'].scale.x=baseWidth/5.38
   for(let j=0;j<4;j++){
    let suffix=j?'.00'+j:'',support=m['Опора'+suffix],trim=m['Вставка'+suffix],sx=[-2.87,-1,1,2.87][j]*C
@@ -366,7 +372,7 @@ function simulate(r,dt){
    if(eq.innerHTML!==formula)eq.innerHTML=formula
   }
   example=stuck?'Fтр ≈ '+num(F)+' Н ≤ '+num(d*N)+' Н,  a = 0':'Fтр ≈ '+num(d)+' · '+num(N)+' ≈ '+num(F)+' Н'
-  out=returning?Array(8).fill('—'):[rate(A,true),rate(min(t,time)*A),dist(c*(1-u)*S),num(b*g*c*S*(1-u))+' Дж',num(b*A*c*u)+' Дж',num(F*c*u)+' Дж',num(N)+' Н',num(F)+' Н']
+  out=returning?Array(8).fill('—'):[rate(A,true),rate(min(t,time)*A),distance(c*(1-u)*S),num(b*g*c*S*(1-u)*unit)+' Дж',num(b*A*c*u*unit)+' Дж',num(F*c*u*unit)+' Дж',num(N)+' Н',num(F)+' Н']
  }else{
   const [,,,,capL,capR]=r.values,sum=capL+capR,{left,right,head,heads,layers}=hydro(r.values,r.oil)
   const base=liquids[c]||['Раствор',0x2d98c4,0x9feaff]
@@ -374,7 +380,7 @@ function simulate(r,dt){
   for(let key of ['Зеркало воды','Зеркало воды.001'])m[key].material=paint(base[2],true)
   const end=7/d,returning=!r.free&&t>end
   const diff=(a-b+head)*(returning?smooth(clamp((t-end-.3)/1.1,0,1)):(Math.exp(-t*d)-Math.exp(-7))/(1-Math.exp(-7)))
-  const levels=r.levels=[left+diff*capR/sum,right-diff*capL/sum],pressures=levels.map((h,j)=>c*g*(h-.17+heads[j]))
+  const levels=r.levels=[left+diff*capR/sum,right-diff*capL/sum],pressures=levels.map((h,j)=>c*g*unit*(h-.17+heads[j]))
   if(r.sizes!==capL+':'+capR){
    r.sizes=capL+':'+capR
    for(const [name,o] of Object.entries(m)){
@@ -407,7 +413,7 @@ function simulate(r,dt){
     const x=m['Столб воды'+sideName(j)].position.x
     const thickness=1+1.25*max(0,(pressures[j]-pressures[1-j])/max(...pressures))
     m['F • F'+(j+1)].scale.x=thickness
-    for(let n=0;n<=4;n++)mark(dist(n),2*x+(j?-1:1)*1.19+(j?.19:-.19),.45+n)
+    for(let n=0;n<=4;n++)mark(distance(n),2*x+(j?-1:1)*1.19+(j?.19:-.19),.45+n)
     if($('forces').checked)annotate(num(pressures[j]*.01,1)+' Н',j?.76:-.76,1.14,abs(delta)<1||side===j?'#75ffe0':'#dedff2')
    }
   }
@@ -428,14 +434,14 @@ function simulate(r,dt){
   }
   for(let n in m)if(n.startsWith('Уровень'))m[n].position.y=.45+right+layers[1]
   if(returning)status='Возврат к началу'
-  example='p₁ ≈ '+c+' · 9,81 · '+num(levels[0]-.17,3)+' ≈ '+num(pressures[0],0)+' Па'
-  out=[...levels.map(dist),...pressures.map(P=>num(P/1000)+' кПа'),dist(right),num(levels[0]*capL/4,3)+' м³',num(levels[1]*capR/4,3)+' м³']
+  example='p₁ ≈ '+c+' · 9,81 · '+num((levels[0]-.17)*unit,4)+' ≈ '+num(pressures[0],0)+' Па'
+  out=[...levels.map(distance),...pressures.map(P=>num(P/1000)+' кПа'),distance(right),vol(levels[0]*capL/4),vol(levels[1]*capR/4)]
   if(r.oil){
    example='p₁ ≈ '+num(pressures[0]/1000)+' кПа   ·   p₂ ≈ '+num(pressures[1]/1000)+' кПа'
-   out[4]=dist(abs(layers[0]-layers[1]-head))
+   out[4]=distance(abs(layers[0]-layers[1]-head))
    for(let j=0;j<2;j++){
     const total=levels[j]+layers[j],area=(j?capR:capL)/4
-    out[j]=dist(total);out[5+j]=num(total*area,3)+' м³';out.push(num(layers[j]*area,3)+' м³')
+    out[j]=distance(total);out[5+j]=vol(total*area);out.push(vol(layers[j]*area))
    }
   }
  }
@@ -513,8 +519,11 @@ function liquidUI(r){
 }
 const tips=['Шар — угол · Бирюзовая точка — длина','Потяните груз вверх или вниз','Грузы — плечи · Балка — наклон','Ползун — путь · Доска — угол','Потяните воду вверх или вниз']
 const plain=v=>String(+v.toFixed(3)).replace('.',',')
-function factor(unit){return unit==='м'?(centimeters?100:1):unit==='см'?(centimeters?1:.01):1}
+function factor(unit){return unit==='м'?(centimeters?10:1):unit==='см'?(centimeters?1:.01):1}
 const display=(v,u)=>String(+(v*factor(u)).toFixed(6)).replace('.',',')
+function limits(j,lo,hi){
+ return active===0&&j===0&&centimeters?[.5,5]:[lo,hi]
+}
 function refreshUnits(){
  $('globalM').setAttribute('aria-pressed',String(!centimeters))
  $('globalCm').setAttribute('aria-pressed',String(centimeters))
@@ -523,6 +532,8 @@ function refreshUnits(){
  const r=lab()
  r.fields.forEach(([name,unit,lo,hi],i)=>{
   let el=$('param'+i)
+  if(unit==='м³'){el.nextElementSibling.textContent=centimeters?'л':'м³';return}
+  ;[lo,hi]=limits(i,lo,hi)
   if(unit!=='м'&&unit!=='см')return
   if(r.i===1&&i===2){hi=stroke(...r.values)*100;lo=-hi}
   const u=centimeters?'см':'м'
@@ -530,10 +541,19 @@ function refreshUnits(){
   el.title='От '+display(lo,unit)+' до '+display(hi,unit)+' '+u
  })
  $('unitHelp').hidden=!centimeters
- $('note').textContent=r.unitNote.replaceAll('0,1 м',''+dist(.1)).replaceAll('4 м.',dist(4)+'.')
+ $('unitHelp').textContent=['Малый маятник · 5–50 см. В формуле длина в метрах.','1 см = 0,01 м. Жёсткость указана в Н/м.','Плечи от 8 до 24 см. Деление — 1 см.','Путь от 0 до 60 см. Деление — 1 см.','Высота 40 см. Вместимость указана в литрах.'][active]
+ $('formula').querySelector('details p').textContent=r.explanation.replace('0,17 м',centimeters?'1,7 см':'0,17 м')
+ $('note').textContent=r.unitNote.replaceAll('0,1 м',''+dist(.1*sizeUnit())).replaceAll('4 м.',dist(4*sizeUnit())+'.')
+ if(centimeters&&active===2)$('note').textContent=$('note').textContent.replace('23 Н·м','2,3 Н·м')
  showValues();simulate(r,0)
 }
 function setUnits(cm){
+ if(cm!==centimeters){
+  const pend=rigs[0]
+  pend[centimeters?'smallLength':'largeLength']=pend.values[0]
+  pend.values[0]=pend[cm?'smallLength':'largeLength']??2
+  for(const r of rigs)if(r.i!==1)r.t=0
+ }
  centimeters=cm
  try{localStorage.setItem('physLab.length',cm?'cm':'m')}catch{}
  refreshUnits()
@@ -553,8 +573,9 @@ function numeric(params,r){
  params.forEach(([name,unit,lo,hi,step],j)=>{
   let el=$('param'+j)
   let initialValue=r.values[j]
-  const hint=()=>el.title
+  const oldLo=lo,oldHi=hi,hint=()=>el.title
   function apply(){
+   ;[lo,hi]=limits(j,oldLo,oldHi)
    let s=el.value.trim().replace(',','.'),v=Number(s)/factor(unit)
    if(r.i===1&&j===2){hi=stroke(...r.values)*100;lo=-hi;el.title='От '+display(lo,unit)+' до '+display(hi,unit)+' '+el.nextElementSibling.textContent}
    if(Math.abs(v-hi)<1e-6)v=hi;if(Math.abs(v-lo)<1e-6)v=lo
@@ -590,7 +611,7 @@ function numeric(params,r){
    if(e.key==='Enter'){e.preventDefault();if(apply())el.blur();else el.select()}
    if(e.key==='Escape'){e.stopPropagation();el.value=display(initialValue,unit);el.blur()}
    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
-    e.preventDefault();const inc=centimeters&&unit==='м'?.01:step;el.value=display(clamp(r.values[j]+(e.key==='ArrowUp'?inc:-inc),lo,hi),unit);apply()
+    e.preventDefault();;[lo,hi]=limits(j,oldLo,oldHi);const inc=centimeters&&unit==='м'?.01:step;el.value=display(clamp(r.values[j]+(e.key==='ArrowUp'?inc:-inc),lo,hi),unit);apply()
    }
   }
  })
@@ -627,7 +648,7 @@ function openLab(i){
   }
   $('liquid').replaceChildren();numeric(params,r)
   $('liquid').hidden=i!==4;if(i===4)liquidUI(r);else $('liquid').replaceChildren()
-  r.unitNote=$('note').textContent;refreshUnits()
+  r.unitNote=$('note').textContent;r.explanation=$('formula').querySelector('details p').textContent;refreshUnits()
  }
  updateButtons();layout();if(!hall)simulate(lab(),0)
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('canvas').animate([{opacity:.5,transform:'scale('+(hall?1.12:.84)+')'},{opacity:1,transform:'scale(1)'}],{duration:390,easing:'ease-out'})
@@ -687,7 +708,7 @@ function moveObject(e){
  if(active===0){
   if(index===1){
    const angle=drag.part.tilt
-   r.values[0]=clamp(a+2*(delta.x*sin(angle)-delta.y*cos(angle)),.8,4)
+   r.values[0]=clamp(a+2*(delta.x*sin(angle)-delta.y*cos(angle)),...limits(0,.8,4))
    r.free=drag.part.wasFree;r.t=drag.part.phase*cycle(r)
   }else r.values[1]=clamp(Math.atan2(x,3.83+r.lift-y)/rad,-70,70)
  }else if(active===1){

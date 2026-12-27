@@ -516,6 +516,9 @@ const plain=v=>String(+v.toFixed(3)).replace('.',',')
 function factor(unit){return unit==='м'?(centimeters?100:1):unit==='см'?(centimeters?1:.01):1}
 const display=(v,u)=>String(+(v*factor(u)).toFixed(6)).replace('.',',')
 function refreshUnits(){
+ $('globalM').setAttribute('aria-pressed',String(!centimeters))
+ $('globalCm').setAttribute('aria-pressed',String(centimeters))
+ if(active<0)return
  $('meters').setAttribute('aria-pressed',String(!centimeters));$('cm').setAttribute('aria-pressed',String(centimeters))
  const r=lab()
  r.fields.forEach(([name,unit,lo,hi],i)=>{
@@ -535,8 +538,8 @@ function setUnits(cm){
  try{localStorage.setItem('physLab.length',cm?'cm':'m')}catch{}
  refreshUnits()
 }
-$('meters').onclick=()=>setUnits(false)
-$('cm').onclick=()=>setUnits(true)
+$('globalM').onclick=$('meters').onclick=()=>setUnits(false)
+$('globalCm').onclick=$('cm').onclick=()=>setUnits(true)
 function showValues(){
  lab().values.forEach((v,j)=>{
   let input=$('param'+j)
@@ -758,6 +761,7 @@ canvas.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.001))}
 canvas.ondblclick=resetView
 new ResizeObserver(layout).observe($('view'))
 openLab(-1)
+refreshUnits()
 let prev=0
 function frame(now){
  const dt=prev&&playing&&!$('guide').open?clamp((now-prev)/1000,0,.2)*+$('speed').value:0

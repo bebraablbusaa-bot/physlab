@@ -87,6 +87,7 @@ const podium=(p,w)=>{
  panel(p,0,.93,1.215,w*1.15,.42,blur,0x23ffe4,.54)
  panel(p,0,1.095,0,w,2.3,blur,0x030711,.85,true)
 }
+const dimensionY=2.7,dimensionZ=.263
 const rigs=RAW.map((d,i)=>{
  let map={},base=group(scene),stage=group(base),mesh=unpack(d,map);base.add(mesh)
  if(i===4){
@@ -115,7 +116,11 @@ const rigs=RAW.map((d,i)=>{
    const tick=box(rail,0,i===2?.055:-.044,i===2?.19:.397,.012,j%5===0?.066:.032,.01,0x102234)
    tick.userData.mark=j/10
   }
-  if(i===2)map['F • R'].visible=false
+  if(i===2){
+   map['F • R'].visible=false
+   for(let j=0;j<7;j++)box(mesh,0,dimensionY-.11-j*.091,dimensionZ,.012,.049,.012,0x68bbef,true)
+   for(let j=-1;j<=1;j++)map['Отметка'+j]=box(mesh,0,dimensionY,dimensionZ,.024,.114,.024,0x65ceff,true)
+  }
  }
  if(i===3){
   const arrow=map['F • Fтр']=group(mesh)
@@ -260,11 +265,11 @@ function simulate(r,dt){
  if(!manual&&!r.held)r.t=r.free?min(p,r.t+dt):(r.t+dt)%p
  if(selected&&r.free&&r.t>=p&&playing){playing=false;updateButtons()}
  let t=r.t,example='',[a,b,c,d]=r.values,out=[],status='',labels=0
- const annotate=(text,x,y,color)=>{
+ const annotate=(text,x,y,color,z=.37)=>{
  if(!selected)return
  let el=$('vectors').children[labels++]
  if(!el){el=document.createElement('span');el.className='vlabel';$('vectors').append(el)}
- el.hidden=false;el.style.fontSize='';el.textContent=text;el.style.color=color;place(el,V(x,y,.37))
+ el.hidden=false;el.style.fontSize='';el.textContent=text;el.style.color=color;place(el,V(x,y,z))
  }
  const force=(id,x,y,theta,len,z=.39)=>{
   const o=m['F • '+id]
@@ -331,8 +336,10 @@ function simulate(r,dt){
    let suffix=sideName(j),x=j?d:-b,mass=j?c:a,y=1.78-x*Math.tan(q)
    m['Подвес'+suffix].position.set(x,y,0);m['Груз'+suffix].scale.setScalar(Math.cbrt(mass))
    const l=m['Плечо'+suffix],mark=m['Проекция'+suffix]
-   l.position.x=x/2;l.scale.x=abs(x);mark.position.set(x,(y+2.7)/2,.26);mark.scale.y=2.7-y;l.position.y=2.7
-   annotate(distance(abs(x)),x/2,2.86,'#72ceff')
+   l.position.set(x/2,dimensionY,dimensionZ);l.scale.x=abs(x)
+   mark.position.set(x,(y+dimensionY)/2,dimensionZ);mark.scale.y=dimensionY-y
+   m['Отметка'+(j?1:-1)].position.x=x
+   annotate(distance(abs(x)),x/2,dimensionY+.16,'#72ceff',dimensionZ)
    annotate(num(mass)+' кг',x+(j?.66:-.66),y-.33,'#ffcb71')
    force('F'+(j+1),x,y-.36,PI,factor*mass)
   }

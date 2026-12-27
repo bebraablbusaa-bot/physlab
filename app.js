@@ -135,8 +135,8 @@ function stroke(a,b){return 1.18+a*g/b}
 function bounds(i,v){
  const [a,b,c,d,l,h]=v
  if(i===0){
-  const lift=max(1.65,a-.9),width=3.15+2*max(0,a*abs(sin(b*rad))-.72)
-  return [5.95+lift,max(5.46,width+.65),2.05+lift/2,min(.82,3.98/width,3.8/(4.35+lift)),lift]
+  const lift=centimeters?max(-1.3,a-2.25):1.65,width=3.15+2*max(0,a*abs(sin(b*rad))-.72)
+  return [5.95+lift,max(4.1,width+.65),2.05+lift/2,min(.82,3.98/width,3.8/(4.35+lift)),lift]
  }
  if(i===1){
   const lift=max(0,stroke(a,b)+a*g/b+.525*Math.cbrt(a)-2.15)
@@ -210,7 +210,7 @@ function extendFrame(r,lift){
 }
 function pendulum(r,L,ang){
  const length=L*sizeUnit()
- let key=length+':'+ang+':'+!!r.free
+ let key=sizeUnit()+':'+length+':'+ang+':'+!!r.free
  if(key===r.pkey)return
  r.pkey=key
  let a=1,b=cos(ang/2)
@@ -232,7 +232,7 @@ function pendulum(r,L,ang){
   }
   if(name.startsWith('След')){
    let n=Number(name.split('.')[1]||0),q=ang*(n-12)/12
-   o.position.set(L*sin(q),3.83+max(1.65,L-.9)-L*cos(q),-.24)
+   o.position.set(L*sin(q),3.83+bounds(0,r.values)[4]-L*cos(q),-.24)
   }
  }
 }
@@ -292,9 +292,9 @@ function simulate(r,dt){
   if(r.free&&t>=p)q=v=0
   const length=a*unit
   let x=-a*sin(q),y=3.83+lift-a*cos(q),v2=(length*v)**2,F=c*(g*cos(q)+v2/length)
-  m.Рукоятка.position.set(0,-a*.5,0)
+  m.Рукоятка.position.set(0,-a*.5,.48)
   m.Рукоятка.scale.setScalar(min(1,a*1.35))
-  mark(distance(a),x*.5+.4,3.83+lift-a*cos(q)*.5)
+  mark(distance(a),x*.5-.46,3.83+lift-a*cos(q)*.5)
   m['Ось'].rotation.z=-q;m['Груз маятника'].position.y=-a;m['Груз маятника'].scale.setScalar(Math.cbrt(c)*min(1,a*.94))
   m['Нить маятника'].position.y=-a/2;m['Нить маятника'].scale.y=a
   let scale=min(.055,1/(c*g),.8*a/(c*g*(3-2*cos(b*rad))))
@@ -693,7 +693,7 @@ function hitObject(e){
  while(obj&&!objects.includes(obj))obj=obj.parent
  if(!obj)return null
  const index=objects.indexOf(obj)
- return {index,obj,hit:hit.point.clone(),center:obj.getWorldPosition(V()),phase:r.t/cycle(r),wasFree:r.free,tilt:r.i===0?r.map.Ось.rotation.z:0,initial:r.values.slice(),levels:r.levels?.slice(),q:active===2?-r.map['Коромысло'].rotation.z:0}
+ return {initialLift:r.lift,cameraY:camera.position.y,index,obj,hit:hit.point.clone(),center:obj.getWorldPosition(V()),phase:r.t/cycle(r),wasFree:r.free,tilt:r.i===0?r.map.Ось.rotation.z:0,initial:r.values.slice(),levels:r.levels?.slice(),q:active===2?-r.map['Коромысло'].rotation.z:0}
 }
 function moveObject(e){
  const r=lab(),{index,initial,levels,q,center,hit}=drag.part
@@ -710,6 +710,7 @@ function moveObject(e){
    const angle=drag.part.tilt
    r.values[0]=clamp(a+2*(delta.x*sin(angle)-delta.y*cos(angle)),...limits(0,.8,4))
    r.free=drag.part.wasFree;r.t=drag.part.phase*cycle(r)
+   camera.position.y=drag.part.cameraY+bounds(0,r.values)[4]-drag.part.initialLift;camera.updateMatrixWorld();r.fit=null
   }else r.values[1]=clamp(Math.atan2(x,3.83+r.lift-y)/rad,-70,70)
  }else if(active===1){
   r.values[2]=clamp(100*(2.2815625+r.lift-.285*(Math.cbrt(a)-1)-a*g/b-y),-100*stroke(a,b),100*stroke(a,b))

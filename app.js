@@ -118,7 +118,8 @@ const rigs=RAW.map((d,i)=>{
   }
   if(i===2){
    map['F • R'].visible=false
-   for(let j=0;j<7;j++)box(mesh,0,dimensionY-.11-j*.091,dimensionZ,.012,.049,.012,0x68bbef,true)
+   map.centerGuide=group(mesh)
+   for(let j=0;j<7;j++)box(map.centerGuide,0,dimensionY-.11-j*.091,dimensionZ,.012,.049,.012,0x68bbef,true)
    for(let j=-1;j<=1;j++)map['Отметка'+j]=box(mesh,0,dimensionY,dimensionZ,.024,.114,.024,0x65ceff,true)
   }
  }
@@ -329,6 +330,13 @@ function simulate(r,dt){
   const omega=sqrt(23/(unit*(a*b*b+c*d*d))),decay=.65*omega,osc=sqrt(omega**2-decay**2)
   const q=r.free&&t<p?clamp(target+(r.startTilt-target)*Math.exp(-decay*t)*(cos(osc*t)+decay/osc*sin(osc*t)),-16*rad,16*rad):target
   const reach=max(1.6,b,d),factor=min(.265,.87/(a+c),.32/max(a,c))
+  const px=abs(cos(yaw))*W/worldWidth
+  const edgeOn=selected&&abs(cos(yaw))<.22
+  const joinDistances=selected&&(edgeOn||px*(b+d)/2<(centimeters?70:60))
+  const joinMasses=selected&&(edgeOn||px*(b+d+1.32)<86)
+  m.centerGuide.visible=m['Отметка0'].visible=!edgeOn
+  if(joinDistances)annotate('d₁ = '+distance(b)+'   ·   d₂ = '+distance(d),0,dimensionY+.16,'#72ceff',0)
+  if(joinMasses)annotate('m₁ = '+num(a)+' кг   ·   m₂ = '+num(c)+' кг',0,2.38,'#ffcb71',0)
   m['Коромысло'].rotation.z=-q
   m['Коромысло'].scale.x=(reach+.3)/1.9
   m['Основание | монолитный чёрный корпус'].scale.x=max(1,(reach+.52)/2.425)
@@ -339,13 +347,14 @@ function simulate(r,dt){
    l.position.set(x/2,dimensionY,dimensionZ);l.scale.x=abs(x)
    mark.position.set(x,(y+dimensionY)/2,dimensionZ);mark.scale.y=dimensionY-y
    m['Отметка'+(j?1:-1)].position.x=x
-   annotate(distance(abs(x)),x/2,dimensionY+.16,'#72ceff',dimensionZ)
-   annotate(num(mass)+' кг',x+(j?.66:-.66),y-.33,'#ffcb71')
+   l.visible=mark.visible=m['Отметка'+(j?1:-1)].visible=!edgeOn
+   if(!joinDistances)annotate(distance(abs(x)),x/2,dimensionY+.16,'#72ceff',dimensionZ)
+   if(!joinMasses)annotate(num(mass)+' кг',x+(j?.66:-.66),y-.33,'#ffcb71')
    force('F'+(j+1),x,y-.36,PI,factor*mass)
   }
   const rail=m.Коромысло
   for(const o of rail.children)if(o.userData.mark!=null){o.position.x=o.userData.mark/rail.scale.x;o.visible=abs(o.userData.mark)<reach+.29}
-  for(let n=-2;n<=2;n++)if(abs(n)<reach+.27)mark(distance(abs(n)),n*cos(q),1.78-n*sin(q)+.19,.25)
+  for(let n=-2;n<=2;n++)if(!edgeOn&&px*cos(q)>(centimeters?58:42)&&abs(n)<reach+.27)mark(distance(abs(n)),n*cos(q),1.78-n*sin(q)+.19,dimensionZ)
   status=r.free&&abs(q-target)>.002?'Отклонение балки':abs(M-N)<.005?'Равновесие':M>N?'Перевес слева':'Перевес справа'
   example='M₁ ≈ '+num(a)+' · 9,81 · '+plain(b*unit)+' ≈ '+num(M)+' Н·м\nM₂ ≈ '+num(c)+' · 9,81 · '+plain(d*unit)+' ≈ '+num(N)+' Н·м'
   out=[num(M)+' Н·м',num(N)+' Н·м',num(abs(q/rad),1)+'°',num(g*(a+c))+' Н']

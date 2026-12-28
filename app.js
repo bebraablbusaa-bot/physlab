@@ -216,17 +216,17 @@ function extendFrame(r,lift){
 }
 function pendulum(r,L,ang){
  const length=L*sizeUnit()
- let key=sizeUnit()+':'+length+':'+ang+':'+!!r.free
+ const key=length+':'+ang
  if(key===r.pkey)return
  r.pkey=key
  let a=1,b=cos(ang/2)
  for(let i=0;i<6;i++)[a,b]=[(a+b)/2,sqrt(a*b)]
- const P=2*PI*sqrt(length/g)/a,h=(r.free?12:P)/2048,acc=(q,v)=>-g/length*sin(q)-(r.free?1.38*v:0)
+ const P=2*PI*sqrt(length/g)/a,h=P/2048,acc=q=>-g/length*sin(q)
  r.P=P;r.qs=[];r.vs=[]
  let q=ang,v=0
  for(let i=0;i<=2048;i++){
   r.qs.push(q);r.vs.push(v)
-  const k=acc(q,v),u=v+k*h/2,c=acc(q+h*v/2,u),w=v+c*h/2,d=acc(q+h*u/2,w),e=acc(q+h*w,v+h*d)
+  const k=acc(q),u=v+k*h/2,c=acc(q+h*v/2),w=v+c*h/2,d=acc(q+h*u/2),e=acc(q+h*w)
   q+=h*(2*v+2*u+2*w+h*d)/6;v+=h*(k+2*c+2*d+e)/6
  }
  let width=max(0,L*abs(sin(ang))-.72)
@@ -249,7 +249,7 @@ function incline([angle,m,s,mu]){
 }
 function cycle(r){
  let [a,b,c,k]=r.values
- if(r.i===0){pendulum(r,a,-b*rad);return r.free?12:r.P}
+ if(r.i===0){pendulum(r,a,-b*rad);return r.P}
  if(r.i===3)return incline(r.values).time+(r.free?.001:1.3)
  if(r.free)return r.i===4?7/k:r.i===2?5:10
  return [0,2*PI*sqrt(a/b),11,0,7/k+1.4][r.i]
@@ -295,7 +295,6 @@ function simulate(r,dt){
  if(i===0){
   let j=t/p*2048,k=min(2047,Math.floor(j)),q=r.qs[k]+(r.qs[k+1]-r.qs[k])*(j-k)
   let v=r.vs[k]+(r.vs[k+1]-r.vs[k])*(j-k)
-  if(r.free&&t>=p)q=v=0
   const length=a*unit
   let x=-a*sin(q),y=3.83+lift-a*cos(q),v2=(length*v)**2,F=c*(g*cos(q)+v2/length)
   m.Рукоятка.position.set(0,-a*.5,.48)
@@ -306,7 +305,7 @@ function simulate(r,dt){
   let scale=min(.055,1/(c*g),.8*a/(c*g*(3-2*cos(b*rad))))
   force('mg',x,y,PI,c*g*scale);force('T',x,y,-q,F*scale)
   example='T ≈ 2π · √('+plain(length)+' / 9,81) ≈ '+num(2*PI*sqrt(length/g))+' с'
-  out=[num(r.free?2*PI/sqrt(g/length-.69**2):r.P)+' с',num(-q/rad,1)+'°',rate(sqrt(v2)),num(F)+' Н',num(c*g)+' Н']
+  out=[num(r.P)+' с',num(-q/rad,1)+'°',rate(sqrt(v2)),num(F)+' Н',num(c*g)+' Н']
  }else if(i===1){
   const size=Math.cbrt(a),rest=2.2815625+lift-.285*(size-1),eq=a*g/b,w=sqrt(b/a),beta=r.free?.8:0,wd=sqrt(w*w-beta*beta)
   const amp=r.free&&t>=p?0:c/100*Math.exp(-beta*t),x=eq+amp*(cos(wd*t)+beta/wd*sin(wd*t)),y=rest-x,F=x*b
@@ -462,7 +461,7 @@ function simulate(r,dt){
   }
  }
  if(!selected)return
- if(r.free&&i<2&&!r.held&&t<p)status='Затухание'
+ if(r.free&&i===1&&!r.held&&t<p)status='Затухание'
  if($('example').textContent!==example)$('example').textContent=example
  if(i===2||i===3){
   let j=i===2?0:3
@@ -476,7 +475,7 @@ function simulate(r,dt){
 
 const equations=[
  ['<math><mi>T</mi><mo>≈</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></math>',
- 'T — время одного полного колебания в секундах. L — расстояние от оси до центра груза в метрах. π ≈ 3,14. Формула точнее при малых углах. При автопоказе учитывается амплитуда. После отпускания показан приближённый период малых затухающих колебаний. Сила тяжести Fтяж = m · g, где m — масса в кг.'],
+ 'T — время одного полного колебания в секундах. L — расстояние от оси до центра груза в метрах. π ≈ 3,14. Формула точнее при малых углах. В модели период учитывает начальный угол. Трение и сопротивление воздуха не учитываются. Сила тяжести Fтяж = m · g, где m — масса в кг.'],
  ['F<sub>упр</sub> = k · |x|',
  'Fупр — модуль силы упругости в ньютонах. k — жёсткость пружины в Н/м. |x| — изменение длины пружины в метрах без учёта знака. Для подстановки делим сантиметры на 100. В равновесии k · x = m · g. Период без затухания T = 2π√(m / k), где m — масса в кг.'],
  ['M = F · d = m · g · d',
@@ -709,7 +708,7 @@ function hitObject(e){
  while(obj&&!objects.includes(obj))obj=obj.parent
  if(!obj)return null
  const index=objects.indexOf(obj)
- return {initialLift:r.lift,cameraY:camera.position.y,index,obj,hit:hit.point.clone(),center:obj.getWorldPosition(V()),phase:r.t/cycle(r),wasFree:r.free,tilt:r.i===0?r.map.Ось.rotation.z:0,initial:r.values.slice(),levels:r.levels?.slice(),q:active===2?-r.map['Коромысло'].rotation.z:0}
+ return {initialLift:r.lift,cameraY:camera.position.y,index,obj,hit:hit.point.clone(),center:obj.getWorldPosition(V()),phase:r.t/cycle(r),tilt:r.i===0?r.map.Ось.rotation.z:0,initial:r.values.slice(),levels:r.levels?.slice(),q:active===2?-r.map['Коромысло'].rotation.z:0}
 }
 function moveObject(e){
  const r=lab(),{index,initial,levels,q,center,hit}=drag.part
@@ -720,12 +719,12 @@ function moveObject(e){
  if(abs(dir.z)>.15)delta.addScaledVector(dir,-delta.z/dir.z)
  const x=center.x+delta.x,y=center.y+delta.y
  const [a,b,c,k,l,h]=initial
- r.t=0;r.free=true
+ r.t=0;r.free=active!==0
  if(active===0){
   if(index===1){
    const angle=drag.part.tilt
    r.values[0]=clamp(a+2*(delta.x*sin(angle)-delta.y*cos(angle)),...limits(0,.8,4))
-   r.free=drag.part.wasFree;r.t=drag.part.phase*cycle(r)
+   r.t=drag.part.phase*cycle(r)
    camera.position.y=drag.part.cameraY+bounds(0,r.values)[4]-drag.part.initialLift;camera.updateMatrixWorld();r.fit=null
   }else r.values[1]=clamp(Math.atan2(x,3.83+r.lift-y)/rad,-70,70)
  }else if(active===1){

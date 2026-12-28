@@ -129,6 +129,7 @@ const rigs=RAW.map((d,i)=>{
   add(arrow,new T.Mesh(new T.CylinderGeometry(.017,.017,1,16),mat))
   add(arrow,new T.Mesh(new T.ConeGeometry(1,1,24),mat))
  }
+ if(i===3)map.Упор=box(mesh,0,0,0,.115,.32,.78,0x44637b)
  if(i===3){const stop=map['F • Fупор']=map['F • Fтр'].clone();mesh.add(stop);for(const o of stop.children)o.material=paint(0x67ffce,true)}
  const el=document.createElement('button');el.className='tag';el.innerHTML='<span>0'+(i+1)+'</span>'+settings[i][0]+icon('go')
  el.onclick=()=>openLab(i);$('labels').append(el)
@@ -270,7 +271,8 @@ function simulate(r,dt){
   r.fit=fit.join();updateCamera()
  }
  const once=r.free||selected&&i<2
- if(!manual&&!r.held)r.t=once?min(p,r.t+dt):(r.t+dt)%p
+ if(selected&&i<2&&!r.held&&!r.values[i+1])r.t=p
+ else if(!manual&&!r.held)r.t=once?min(p,r.t+dt):(r.t+dt)%p
  if(selected&&once&&!r.held&&r.t>=p&&playing){playing=false;updateButtons()}
  let t=r.t,example='',[a,b,c,d]=r.values,out=[],status='',labels=0
  const annotate=(text,x,y,color,z=.37)=>{
@@ -292,7 +294,7 @@ function simulate(r,dt){
   let el=$('vectors').children[labels++]
   if(!el){el=document.createElement('span');el.className='vlabel';$('vectors').append(el)}
   el.hidden=false;el.style.fontSize='';el.textContent=id==='T'?'Fнат':id;el.style.color=id==='Fтр'||id==='Fсопр'?'#edb6ff':id==='mg'||i===2&&id!=='R'?'#ff8b79':i===4&&id==='F1'?'#ffcf68':'#67ffce'
-  place(el,V(x-len*sin(theta),y+len*cos(theta),z),id==='Fтр'?-25:i===4?(id==='F1'?-12:12):id==='F1'?-19:id==='Fупр'?32:21,i===4?-21:0)
+  place(el,V(x-len*sin(theta),y+len*cos(theta),z),id==='Fсопр'?(i===0?-Math.sign(sin(theta))*38:8):id==='Fупор'||id==='Fтр'?-34:i===4?(id==='F1'?-12:12):id==='F1'?-19:id==='Fупр'?32:21,id==='Fсопр'?(i===0?-14:Math.sign(cos(theta))*-29):i===4?-21:0)
  }
  const mark=(txt,x,y,z=.42)=>{
   if(!selected)return
@@ -320,7 +322,7 @@ function simulate(r,dt){
   const size=Math.cbrt(a),rest=2.2815625+lift-.285*(size-1),eq=a*g/b,w=sqrt(b/a),beta=.4,wd=sqrt(w*w-beta*beta)
   const amp=t>=p?0:c/100*Math.exp(-beta*t),x=eq+amp*(cos(wd*t)+beta/wd*sin(wd*t)),y=rest-x,F=x*b
   const vy=amp*w*w/wd*sin(wd*t),speed=abs(vy)
-  force('Fсопр',.38*size,y,vy>0?PI:0,.8*a*speed*min(.058,1.05/(a*g+b*abs(c)/100),.67/(a*g)),.56)
+  force('Fсопр',.35*size,y,vy>0?PI:0,.8*a*speed*min(.058,1.05/(a*g+b*abs(c)/100),.67/(a*g)),.56)
   m['Груз | центр массы (COM)'].scale.setScalar(size);m['Груз | центр массы (COM)'].position.y=y;m['Пружина'].scale.y=(3.91+lift-y-.285*size)/1.65
   for(let n in m)if(n.startsWith('Уровень'))m[n].position.y=rest-eq
   mark(dist(0),-.9,rest-eq);mark(dist(x-eq),.84,y)
@@ -374,6 +376,9 @@ function simulate(r,dt){
   if(selected)$('playbar').hidden=stuck||!c
   const finished=!c||!stuck&&t>=time,returning=!r.free&&t>time+.3,u=stuck||!time?0:returning?1-smooth(clamp((t-time-.3)/1,0,1)):min(1,(t/time)**2)
   let size=Math.cbrt(b),L=3-c*(1-u),x=L*C+.16*size*S,y=height-L*S+.16*size*C
+  const bumper=3+.28*size+.0575
+  m.Упор.position.set(bumper*C+.16*S,height-bumper*S+.16*C,0)
+  m.Упор.rotation.z=-q
   m['Ползун'].scale.setScalar(size)
   const rail=m['Направляющая'];rail.rotation.z=-q;rail.position.y=height;rail.scale.x=7.1/4.62
   for(const o of rail.children)if(o.userData.mark!=null)o.position.x=o.userData.mark/rail.scale.x
@@ -617,7 +622,7 @@ function numeric(params,r){
    if(display(r.values[j],unit)!==display(v,unit)){
     const f=r.t/cycle(r),keep=!r.free&&(!playing||r.i===0&&j===2||r.i===3&&j===1)
     if((r.free||r.i<2)&&r.t>=cycle(r))playing=true
-    r.free=false;r.values[j]=v;if(r.i===1&&j<2){const lim=stroke(...r.values)*100;r.values[2]=clamp(r.values[2],-lim,lim);showValues()}r.t=keep&&r.i>1&&r.i!==2?f*cycle(r):0
+    r.free=false;r.values[j]=v;if(r.i===1&&j<2){const lim=stroke(...r.values)*100;r.values[2]=clamp(r.values[2],-lim,lim);showValues()}r.t=keep&&r.i>2?f*cycle(r):0
     updateButtons();simulate(r,0)
    }
    return true

@@ -5,10 +5,10 @@ const paths={help:'M12 17v.1 M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2 M22 12a10 10 0 1 1-2
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
 const settings=[
-['Маятник','Математический маятник','Период малых колебаний',[['Длина маятника','м',.8,4,.05,2],['Начальный угол','°',-70,70,1,-25],['Масса груза','кг',.5,5,.1,1]],['Период','Текущий угол','Скорость','Сила натяжения','Сила тяжести mg'],'При большом угле период больше, чем даёт формула для малых углов. Масса груза на период не влияет.'],
-['Пружина','Пружина с грузом','Закон Гука',[['Масса груза','кг',.5,5,.05,1],['Жёсткость','Н/м',20,150,1,32],['Отклонение вниз','см',-364,364,1,16]],['Период','Деформация x','Сила упругости','Сила тяжести','Скорость'],'Пунктир — равновесие. Отрицательное отклонение задаёт старт выше него. При сжатии пружины сила упругости направлена вниз. Сопротивлением воздуха пренебрегаем.'],
-['Рычаг','Момент силы рычага','Момент силы тяжести',[['Масса слева','кг',.4,4,.01,.8],['Левое плечо','м',.8,2.4,.01,1.5],['Масса справа','кг',.4,4,.01,1.2],['Правое плечо','м',.8,2.4,.01,1]],['Момент слева','Момент справа','Наклон','Реакция опоры'],'Синяя линия показывает плечо силы. Деление балки — 0,1 м. Упругий шарнир имеет жёсткость 23 Н·м/рад. Предел наклона 16°. Инерция балки не учитывается.'],
-['Горка','Движение по горке','Сила трения на горке',[['Угол наклона','°',8,50,1,22],['Масса тела','кг',.5,5,.1,1],['Путь до финиша','м',0,6,.05,3.75],['Коэффициент трения μ','',0,1.2,.01,.25]],['Ускорение','Скорость','Высота','Потенциальная энергия','Кинетическая энергия','Выделилось теплоты','Реакция опоры N','Сила трения Fтр'],'Деление горки — 0,1 м. При μ = 0 трения нет. Чем больше μ, тем медленнее спуск. Для трения покоя и скольжения принят один коэффициент.'],
+['Маятник','Математический маятник','Период малых колебаний',[['Длина маятника','м',.8,4,.05,2],['Начальный угол','°',-70,70,1,-25],['Масса груза','кг',.5,5,.1,1]],['Первый период','Текущий угол','Скорость','Сила натяжения','Сила тяжести mg','Сопротивление'],'Сопротивление замедляет движение. В таблице показано время первого полного колебания. Формула даёт оценку для малых углов.'],
+['Пружина','Пружина с грузом','Закон Гука',[['Масса груза','кг',.5,5,.05,1],['Жёсткость','Н/м',20,150,1,32],['Отклонение вниз','см',-364,364,1,16]],['Период','Деформация x','Сила упругости','Сила тяжести','Скорость','Сопротивление'],'Пунктир — равновесие. Отрицательное отклонение задаёт старт выше него. При сжатии пружины сила упругости направлена вниз. Затухание β = 0,4 с⁻¹. Сила сопротивления направлена против скорости.'],
+['Рычаг','Момент силы рычага','Момент силы тяжести',[['Масса слева','кг',.4,4,.01,.8],['Левое плечо','м',.8,2.4,.01,1.5],['Масса справа','кг',.4,4,.01,1.2],['Правое плечо','м',.8,2.4,.01,1]],['Момент слева','Момент справа','Наклон','Сумма сил тяжести'],'Синяя линия показывает плечо силы. Деление балки — 0,1 м. Упругий шарнир имеет жёсткость 23 Н·м/рад. Предел наклона 16°. Плечи заданы по горизонтали. Демонстрация показывает последовательность равновесных положений. При отпускании учитывается инерция грузов, масса балки не учитывается.'],
+['Горка','Движение по горке','Сила трения на горке',[['Угол наклона','°',8,50,1,22],['Масса тела','кг',.5,5,.1,1],['Путь до финиша','м',0,6,.05,3.75],['Коэффициент трения μ','',0,1.2,.01,.25]],['Ускорение','Скорость','Высота','Потенциальная энергия','Кинетическая энергия','Теплота от трения','Реакция опоры N','Сила трения Fтр','Потери при остановке'],'Деление горки — 0,1 м. При μ = 0 трения нет. Чем больше μ, тем медленнее спуск. Коэффициенты трения покоя и скольжения приняты равными. На финише упор останавливает груз без отскока и удерживает его. Возврат — подготовка опыта.'],
 ['Сосуды','Сообщающиеся сосуды','Давление столба жидкости',[['Уровень слева','м',.4,4,.05,2.55],['Уровень справа','м',.4,4,.05,.65],['Плотность','кг/м³',700,2000,10,1000],['Скорость выравнивания','с⁻¹',.5,5,.05,1.65],['Вместимость слева','м³',1,6,.1,2],['Вместимость справа','м³',1,6,.1,2]],['Высота слева','Высота справа','Давление слева','Давление справа','Общий уровень','Объём слева','Объём справа'],'Высота каждого сосуда 4 м. Вместимость меняет ширину при заданных начальных уровнях. Объёмы воды указаны без соединительного канала.']]
 let renderer
 try{renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){
@@ -123,12 +123,13 @@ const rigs=RAW.map((d,i)=>{
    for(let j=-1;j<=1;j++)map['Отметка'+j]=box(mesh,0,dimensionY,dimensionZ,.024,.114,.024,0x65ceff,true)
   }
  }
- if(i===3){
-  const arrow=map['F • Fтр']=group(mesh)
+ if(i<2||i===3){
+  const arrow=map[i===3?'F • Fтр':'F • Fсопр']=group(mesh)
   const mat=paint(0xdb82ff,true)
   add(arrow,new T.Mesh(new T.CylinderGeometry(.017,.017,1,16),mat))
   add(arrow,new T.Mesh(new T.ConeGeometry(1,1,24),mat))
  }
+ if(i===3){const stop=map['F • Fупор']=map['F • Fтр'].clone();mesh.add(stop);for(const o of stop.children)o.material=paint(0x67ffce,true)}
  const el=document.createElement('button');el.className='tag';el.innerHTML='<span>0'+(i+1)+'</span>'+settings[i][0]+icon('go')
  el.onclick=()=>openLab(i);$('labels').append(el)
  const scale=[.82,.82,1,.91,.85][i];podium(stage,[4.1,4.1,5.8,5.8,5.25][i])
@@ -187,7 +188,6 @@ function updateCamera(){
 function place(el,pos,dx=0,dy=0){
  pos.project(camera);el.style.left=((pos.x+1)*W/2+dx)+'px';el.style.top=((1-pos.y)*H/2+dy)+'px'
 }
-
 let centimeters=false
 try{centimeters=localStorage.getItem('physLab.length')==='cm'}catch{}
 function sizeUnit(){return centimeters?.1:1}
@@ -215,19 +215,24 @@ function extendFrame(r,lift){
  }
 }
 function pendulum(r,L,ang){
- const length=L*sizeUnit()
- const key=length+':'+ang
+ const length=L*sizeUnit(),key=L+':'+length+':'+ang
  if(key===r.pkey)return
  r.pkey=key
- let a=1,b=cos(ang/2)
- for(let i=0;i<6;i++)[a,b]=[(a+b)/2,sqrt(a*b)]
- const P=2*PI*sqrt(length/g)/a,h=P/2048,acc=q=>-g/length*sin(q)
- r.P=P;r.qs=[];r.vs=[]
+ // Linear angular damping. Integrate the nonlinear pendulum from rest.
+ const beta=.24,w2=g/length,acc=(q,v)=>-w2*sin(q)-2*beta*v
+ const small=2*PI/sqrt(w2-beta*beta)
+ r.end=ang===0?0:max(2*small,Math.log(abs(ang)/(.01*rad))/beta)
+ const count=max(1,Math.ceil(r.end*256/small)),h=r.end/count
+ r.qs=new Float64Array(count+1);r.vs=new Float64Array(count+1)
  let q=ang,v=0
- for(let i=0;i<=2048;i++){
-  r.qs.push(q);r.vs.push(v)
-  const k=acc(q),u=v+k*h/2,c=acc(q+h*v/2),w=v+c*h/2,d=acc(q+h*u/2),e=acc(q+h*w)
-  q+=h*(2*v+2*u+2*w+h*d)/6;v+=h*(k+2*c+2*d+e)/6
+ r.P=ang?0:small
+ for(let i=0;i<count;i++){
+  r.qs[i]=q;r.vs[i]=v
+  const k=acc(q,v),u=v+k*h/2,c=acc(q+h*v/2,u),w=v+c*h/2,d=acc(q+h*u/2,w),z=v+d*h,e=acc(q+h*w,z)
+  q+=h*(v+2*u+2*w+z)/6
+  const next=v+h*(k+2*c+2*d+e)/6
+  if(!r.P&&v*ang>0&&next*ang<=0)r.P=(i+v/(v-next))*h
+  v=next
  }
  let width=max(0,L*abs(sin(ang))-.72)
  for(let [name,o] of Object.entries(r.map)){
@@ -249,10 +254,11 @@ function incline([angle,m,s,mu]){
 }
 function cycle(r){
  let [a,b,c,k]=r.values
- if(r.i===0){pendulum(r,a,-b*rad);return r.P}
- if(r.i===3)return incline(r.values).time+(r.free?.001:1.3)
- if(r.free)return r.i===4?7/k:r.i===2?5:10
- return [0,2*PI*sqrt(a/b),11,0,7/k+1.4][r.i]
+ if(r.i===0){pendulum(r,a,-b*rad);return r.end||1}
+ if(r.i===1)return c?max(2,Math.log(abs(c)/.005)/.4):1
+ if(r.i===2&&r.free)return 8/.65*sqrt(sizeUnit()*(a*b*b+c*k*k)/23)
+ if(r.i===3)return incline(r.values).time+(r.free?0:1.3)||1
+ return r.i===4?7/k+(r.free?0:1.4):11
 }
 const stages=[[.8,1.5,1.2,1],[1.2,1.5,1.2,1],[1.2,1,1.2,1],[1.2,1,1.2,1.5],[1.2,1,.8,1.5],[.8,1.5,1.2,1]]
 function simulate(r,dt){
@@ -263,8 +269,9 @@ function simulate(r,dt){
  if(selected&&!r.held&&r.fit!==fit.join()){
   r.fit=fit.join();updateCamera()
  }
- if(!manual&&!r.held)r.t=r.free?min(p,r.t+dt):(r.t+dt)%p
- if(selected&&r.free&&r.t>=p&&playing){playing=false;updateButtons()}
+ const once=r.free||selected&&i<2
+ if(!manual&&!r.held)r.t=once?min(p,r.t+dt):(r.t+dt)%p
+ if(selected&&once&&!r.held&&r.t>=p&&playing){playing=false;updateButtons()}
  let t=r.t,example='',[a,b,c,d]=r.values,out=[],status='',labels=0
  const annotate=(text,x,y,color,z=.37)=>{
  if(!selected)return
@@ -275,7 +282,7 @@ function simulate(r,dt){
  const force=(id,x,y,theta,len,z=.39)=>{
   const o=m['F • '+id]
   o.position.set(x,y,z);o.rotation.z=theta;o.scale.y=max(.00001,len)
-  if(id==='Fтр'){
+  if(id==='Fтр'||id==='Fсопр'||id==='Fупор'){
    const [shaft,tip]=o.children,h=min(.097,len*.48),radius=min(.061,len*.34)
    o.scale.y=1;shaft.position.y=(len-h)/2;shaft.scale.set(min(1,len*9),max(.00001,len-h),min(1,len*9))
    tip.scale.set(radius,h,radius);tip.position.y=len-h/2
@@ -284,7 +291,7 @@ function simulate(r,dt){
   if(!o.visible)return
   let el=$('vectors').children[labels++]
   if(!el){el=document.createElement('span');el.className='vlabel';$('vectors').append(el)}
-  el.hidden=false;el.style.fontSize='';el.textContent=id==='T'?'Fнат':id;el.style.color=id==='Fтр'?'#edb6ff':id==='mg'||i===2&&id!=='R'?'#ff8b79':i===4&&id==='F1'?'#ffcf68':'#67ffce'
+  el.hidden=false;el.style.fontSize='';el.textContent=id==='T'?'Fнат':id;el.style.color=id==='Fтр'||id==='Fсопр'?'#edb6ff':id==='mg'||i===2&&id!=='R'?'#ff8b79':i===4&&id==='F1'?'#ffcf68':'#67ffce'
   place(el,V(x-len*sin(theta),y+len*cos(theta),z),id==='Fтр'?-25:i===4?(id==='F1'?-12:12):id==='F1'?-19:id==='Fупр'?32:21,i===4?-21:0)
  }
  const mark=(txt,x,y,z=.42)=>{
@@ -293,7 +300,8 @@ function simulate(r,dt){
   let el=$('vectors').children[labels-1];el.style.fontSize=W<550?'10px':'12px';place(el,V(x,y,z))
  }
  if(i===0){
-  let j=t/p*2048,k=min(2047,Math.floor(j)),q=r.qs[k]+(r.qs[k+1]-r.qs[k])*(j-k)
+  const count=r.qs.length-1
+  let j=t/p*count,k=min(count-1,Math.floor(j)),q=r.qs[k]+(r.qs[k+1]-r.qs[k])*(j-k)
   let v=r.vs[k]+(r.vs[k+1]-r.vs[k])*(j-k)
   const length=a*unit
   let x=-a*sin(q),y=3.83+lift-a*cos(q),v2=(length*v)**2,F=c*(g*cos(q)+v2/length)
@@ -304,19 +312,22 @@ function simulate(r,dt){
   m['Нить маятника'].position.y=-a/2;m['Нить маятника'].scale.y=a
   let scale=min(.055,1/(c*g),.8*a/(c*g*(3-2*cos(b*rad))))
   force('mg',x,y,PI,c*g*scale);force('T',x,y,-q,F*scale)
+  const dragForce=.48*c*length*abs(v)
+  force('Fсопр',x,y,-Math.sign(v)*PI/2-q,dragForce*scale,.52)
   example='T ≈ 2π · √('+plain(length)+' / 9,81) ≈ '+num(2*PI*sqrt(length/g))+' с'
-  out=[num(r.P)+' с',num(-q/rad,1)+'°',rate(sqrt(v2)),num(F)+' Н',num(c*g)+' Н']
+  out=[b?num(r.P)+' с':'—',num(-q/rad,1)+'°',rate(sqrt(v2)),num(F)+' Н',num(c*g)+' Н',num(dragForce,3)+' Н']
  }else if(i===1){
-  const size=Math.cbrt(a),rest=2.2815625+lift-.285*(size-1),eq=a*g/b,w=sqrt(b/a),beta=r.free?.8:0,wd=sqrt(w*w-beta*beta)
-  const amp=r.free&&t>=p?0:c/100*Math.exp(-beta*t),x=eq+amp*(cos(wd*t)+beta/wd*sin(wd*t)),y=rest-x,F=x*b
-  const speed=abs(amp*w*w/wd*sin(wd*t))
+  const size=Math.cbrt(a),rest=2.2815625+lift-.285*(size-1),eq=a*g/b,w=sqrt(b/a),beta=.4,wd=sqrt(w*w-beta*beta)
+  const amp=t>=p?0:c/100*Math.exp(-beta*t),x=eq+amp*(cos(wd*t)+beta/wd*sin(wd*t)),y=rest-x,F=x*b
+  const vy=amp*w*w/wd*sin(wd*t),speed=abs(vy)
+  force('Fсопр',.38*size,y,vy>0?PI:0,.8*a*speed*min(.058,1.05/(a*g+b*abs(c)/100),.67/(a*g)),.56)
   m['Груз | центр массы (COM)'].scale.setScalar(size);m['Груз | центр массы (COM)'].position.y=y;m['Пружина'].scale.y=(3.91+lift-y-.285*size)/1.65
   for(let n in m)if(n.startsWith('Уровень'))m[n].position.y=rest-eq
   mark(dist(0),-.9,rest-eq);mark(dist(x-eq),.84,y)
   let factor=min(.058,1.05/(a*g+b*abs(c)/100),.67/(a*g))
   force('mg',F<0?-.2:0,y,PI,a*g*factor,.55);force('Fупр',F<0?.2:0,y,F<0?PI:0,abs(F)*factor,.55)
   example='Fупр ≈ '+b+' · '+num(abs(x),4)+' ≈ '+num(abs(F))+' Н'
-  out=[num(2*PI/wd)+' с',dist(x),num(abs(F))+' Н',num(a*g)+' Н',rate(speed)]
+  out=[num(2*PI/wd)+' с',dist(x),num(abs(F))+' Н',num(a*g)+' Н',rate(speed),num(.8*a*speed,3)+' Н']
  }else if(i===2){
   if(r.auto){
    let j=min(4,Math.floor(t/2.2)),u=smooth(clamp((t-j*2.2-.7)/1.4,0,1))
@@ -354,14 +365,14 @@ function simulate(r,dt){
   const rail=m.Коромысло
   for(const o of rail.children)if(o.userData.mark!=null){o.position.x=o.userData.mark/rail.scale.x;o.visible=abs(o.userData.mark)<reach+.29}
   for(let n=-2;n<=2;n++)if(!edgeOn&&px*cos(q)>(centimeters?58:42)&&abs(n)<reach+.27)mark(distance(abs(n)),n*cos(q),1.78-n*sin(q)+.19,dimensionZ)
-  status=r.free&&abs(q-target)>.002?'Отклонение балки':abs(M-N)<.005?'Равновесие':M>N?'Перевес слева':'Перевес справа'
+  status=abs(q)>=16*rad-1e-6?'Упор 16°':r.free&&abs(q-target)>.002?'Отклонение балки':abs(M-N)<.005?'Равновесие':M>N?'Перевес слева':'Перевес справа'
   example='M₁ ≈ '+num(a)+' · 9,81 · '+plain(b*unit)+' ≈ '+num(M)+' Н·м\nM₂ ≈ '+num(c)+' · 9,81 · '+plain(d*unit)+' ≈ '+num(N)+' Н·м'
   out=[num(M)+' Н·м',num(N)+' Н·м',num(abs(q/rad),1)+'°',num(g*(a+c))+' Н']
  }else if(i===3){
   const {q,S,C,N,F,A,stuck,time}=incline(r.values),height=1.13+3*S
   if(stuck||!c)t=r.t=0
   if(selected)$('playbar').hidden=stuck||!c
-  const returning=!r.free&&t>time,u=stuck||!time?0:returning?1-smooth(clamp((t-time-.3)/1,0,1)):min(1,(t/time)**2)
+  const finished=!c||!stuck&&t>=time,returning=!r.free&&t>time+.3,u=stuck||!time?0:returning?1-smooth(clamp((t-time-.3)/1,0,1)):min(1,(t/time)**2)
   let size=Math.cbrt(b),L=3-c*(1-u),x=L*C+.16*size*S,y=height-L*S+.16*size*C
   m['Ползун'].scale.setScalar(size)
   const rail=m['Направляющая'];rail.rotation.z=-q;rail.position.y=height;rail.scale.x=7.1/4.62
@@ -379,15 +390,17 @@ function simulate(r,dt){
   if(!returning){
    let scale=min(.72*b,.96)
    force('mg',x,y,PI,scale,.55);force('N',x,y,-q,C*scale,.55)
-   force('Fтр',L*C,height-L*S,PI/2-q,F/(b*g)*scale,.56)
-   status=!c?'Финиш':stuck?'Трение покоя':r.free&&t>=time?'Финиш':d===0?'Без трения':'Трение скольжения'
+   force('Fтр',L*C,height-L*S,PI/2-q,(finished?0:F)/(b*g)*scale,.56)
+   status=finished?'Финиш · упор':stuck?'Трение покоя':d===0?'Без трения':'Трение скольжения'
   }else{m['F • mg'].visible=m['F • N'].visible=m['F • Fтр'].visible=false;status='Возврат к началу'}
+  if(finished&&!returning)force('Fупор',x,y,PI/2-q,S*min(.72*b,.96),.58)
+  else m['F • Fупор'].visible=false
   if(selected){
-   const eq=$('formula').querySelector('.eq'),formula=stuck?'F<sub>тр</sub> = mg · sin α ≤ μN':'F<sub>тр</sub> = μ · N'
+   const eq=$('formula').querySelector('.eq'),formula=finished?'F<sub>упор</sub> = mg · sin α':stuck?'F<sub>тр</sub> = mg · sin α ≤ μN':'F<sub>тр</sub> = μ · N'
    if(eq.innerHTML!==formula)eq.innerHTML=formula
   }
-  example=stuck?'Fтр ≈ '+num(F)+' Н ≤ '+num(d*N)+' Н,  a = 0':'Fтр ≈ '+num(d)+' · '+num(N)+' ≈ '+num(F)+' Н'
-  out=returning?Array(8).fill('—'):[rate(A,true),rate(min(t,time)*A),distance(c*(1-u)*S),num(b*g*c*S*(1-u)*unit)+' Дж',num(b*A*c*u*unit)+' Дж',num(F*c*u*unit)+' Дж',num(N)+' Н',num(F)+' Н']
+  example=returning?'Подготовка следующего спуска':finished?'Fупор ≈ '+num(b*g*S)+' Н,  Fтр = 0 Н':stuck?'Fтр ≈ '+num(F)+' Н ≤ '+num(d*N)+' Н,  a = 0':'Fтр ≈ '+num(d)+' · '+num(N)+' ≈ '+num(F)+' Н'
+  out=returning?Array(9).fill('—'):[rate(finished?0:A,true),rate(finished?0:min(t,time)*A),distance(c*(1-u)*S),num(b*g*c*S*(1-u)*unit)+' Дж',num(finished?0:b*A*c*u*unit)+' Дж',num(F*c*u*unit)+' Дж',num(N)+' Н',num(finished?0:F)+' Н',num(finished?b*A*c*unit:0)+' Дж']
  }else{
   const [,,,,capL,capR]=r.values,sum=capL+capR,{left,right,head,heads,layers}=hydro(r.values,r.oil)
   const base=liquids[c]||['Раствор',0x2d98c4,0x9feaff]
@@ -448,7 +461,7 @@ function simulate(r,dt){
    }
   }
   for(let n in m)if(n.startsWith('Уровень'))m[n].position.y=.45+right+layers[1]
-  if(returning)status='Возврат к началу'
+  if(returning){status='Возврат к началу';m['F • F1'].visible=m['F • F2'].visible=false;labels=0}
   example='p₁ ≈ '+c+' · 9,81 · '+num((levels[0]-.17)*unit,4)+' ≈ '+num(pressures[0],0)+' Па'
   out=[...levels.map(distance),...pressures.map(P=>num(P/1000)+' кПа'),distance(right),vol(levels[0]*capL/4),vol(levels[1]*capR/4)]
   if(r.oil){
@@ -461,29 +474,28 @@ function simulate(r,dt){
   }
  }
  if(!selected)return
- if(r.free&&i===1&&!r.held&&t<p)status='Затухание'
+ if(i<2)status=t>=p||!(i?c:b)?'Равновесие':'Затухание'
  if($('example').textContent!==example)$('example').textContent=example
  if(i===2||i===3){
   let j=i===2?0:3
-  const v=out.slice(j,i===2?2:6).map(s=>parseFloat(s.replace(',','.'))||0),base=i===2?max(...v):v[0]+v[1]+v[2]
+  const v=out.slice(j,i===2?2:6).map(s=>parseFloat(s.replace(',','.'))||0),base=i===2?max(...v):v[0]+v[1]+v[2]+(parseFloat(out[8].replace(',','.'))||0)
   v.forEach((v,n)=>$('bar'+n).style.width=(base>0?v/base*100:0)+'%')
  }
  for(let k=labels;k<$('vectors').children.length;k++)$('vectors').children[k].hidden=true
  out.forEach((v,j)=>{if($('value'+j).textContent!==v)$('value'+j).textContent=v})
  $('status').textContent=r.held?'Удержание':r.free&&t>=p&&i!==3&&i!==4?'Равновесие':status;$('clock').textContent=num(t,1)+' с';$('progress').value=t/p*1000
 }
-
 const equations=[
  ['<math><mi>T</mi><mo>≈</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></math>',
- 'T — время одного полного колебания в секундах. L — расстояние от оси до центра груза в метрах. π ≈ 3,14. Формула точнее при малых углах. В модели период учитывает начальный угол. Трение и сопротивление воздуха не учитываются. Сила тяжести Fтяж = m · g, где m — масса в кг.'],
+ 'T — время одного полного колебания в секундах. L — расстояние от оси до центра груза в метрах. π ≈ 3,14. Формула точнее при малых углах. Расчёт учитывает sin θ и сопротивление, пропорциональное угловой скорости. Коэффициент затухания β = 0,24 с⁻¹. Для малых углов амплитуда убывает примерно как e⁻ᵝᵗ. Сила тяжести Fтяж = m · g, где m — масса в кг.'],
  ['F<sub>упр</sub> = k · |x|',
- 'Fупр — модуль силы упругости в ньютонах. k — жёсткость пружины в Н/м. |x| — изменение длины пружины в метрах без учёта знака. Для подстановки делим сантиметры на 100. В равновесии k · x = m · g. Период без затухания T = 2π√(m / k), где m — масса в кг.'],
+ 'Fупр — модуль силы упругости в ньютонах. k — жёсткость пружины в Н/м. |x| — изменение длины пружины в метрах без учёта знака. Для подстановки делим сантиметры на 100. В равновесии k · x = m · g. Период с затуханием T = 2π / √(k / m − β²), где m — масса в кг.'],
  ['M = F · d = m · g · d',
  'M — момент силы в Н·м. F — сила тяжести в ньютонах, m — масса в кг. Плечо d — расстояние от оси до линии действия силы по перпендикуляру, в метрах. Индекс 1 обозначает левый груз, 2 — правый. При M₁ = M₂ балка горизонтальна.'],
  ['F<sub>тр</sub> = μ · N',
  'μ — коэффициент трения без единиц измерения. N = mg · cos α — сила реакции опоры в ньютонах. m — масса в кг, α — угол горки. При скольжении a = g · (sin α − μ · cos α). Если mg · sin α ≤ μN, трение покоя удерживает ползун на старте. При спуске начальная энергия mgh переходит в энергию движения mv² / 2 и теплоту Q = Fтр · s, где s — пройденный путь в метрах.'],
  ['p = ρ · g · h',
- 'p — давление жидкости в паскалях без учёта атмосферы. ρ — плотность в кг/м³. h — глубина точки измерения в метрах. Для левого сосуда h = высота воды слева − 0,17 м. 1 кПа = 1000 Па. Сила давления F = p · S. Площадь сечения S равна вместимости сосуда, делённой на его высоту. Общий уровень h = (S₁h₁ + S₂h₂) / (S₁ + S₂), где h₁ и h₂ — начальные высоты воды.']
+ 'p — давление жидкости в паскалях без учёта атмосферы. ρ — плотность в кг/м³. h — глубина точки измерения в метрах. Для левого сосуда h = высота воды слева − 0,17 м. 1 кПа = 1000 Па. Сила давления F = p · S. Для стрелок S = 0,01 м². Площади сосудов S₁ и S₂ равны их вместимостям, делённым на высоту. Общий уровень h = (S₁h₁ + S₂h₂) / (S₁ + S₂), где h₁ и h₂ — начальные высоты воды.']
 ]
 function liquidUI(r){
  const dual=!!r.oil,area=$('liquid')
@@ -513,7 +525,7 @@ function liquidUI(r){
  }
  $('param2').parentElement.hidden=true
  $('dragTip').innerHTML=icon('mouse')+'Перетащите жидкость вверх или вниз'
- $('note').textContent='Стрелки показывают силы давления на одинаковые площадки по 100 см². Деление — 0,1 м. Цвета условные. Плотности округлены.'
+ $('note').textContent='Стрелки показывают силы давления на одинаковые площадки по 100 см². Деление — 0,1 м. Цвета условные. Выравнивание приближённо экспоненциальное, без волн и инерции потока.'
  if(dual){
   for(let j=0;j<2;j++){
    const id='upper'+j
@@ -604,8 +616,8 @@ function numeric(params,r){
    }
    if(display(r.values[j],unit)!==display(v,unit)){
     const f=r.t/cycle(r),keep=!r.free&&(!playing||r.i===0&&j===2||r.i===3&&j===1)
-    if(r.free&&r.t>=cycle(r))playing=true
-    r.free=false;r.values[j]=v;if(r.i===1&&j<2){const lim=stroke(...r.values)*100;r.values[2]=clamp(r.values[2],-lim,lim);showValues()}r.t=keep&&r.i!==2?f*cycle(r):0
+    if((r.free||r.i<2)&&r.t>=cycle(r))playing=true
+    r.free=false;r.values[j]=v;if(r.i===1&&j<2){const lim=stroke(...r.values)*100;r.values[2]=clamp(r.values[2],-lim,lim);showValues()}r.t=keep&&r.i>1&&r.i!==2?f*cycle(r):0
     updateButtons();simulate(r,0)
    }
    return true
@@ -670,9 +682,9 @@ function openLab(i){
 }
 $('logo').onclick=$('home').onclick=()=>openLab(-1)
 $('next').onclick=()=>openLab((active+1)%5);$('prev').onclick=()=>openLab((active+4)%5)
-$('play').onclick=()=>{if(lab().free&&lab().t>=cycle(lab()))lab().t=0;playing=!playing;updateButtons()}
+$('play').onclick=()=>{if((active<2||lab().free)&&lab().t>=cycle(lab()))lab().t=0;playing=!playing;updateButtons()}
 $('reset').onclick=()=>{let r=lab();if(active===4){r.oil=0;r.values=settings[4][3].map(p=>p[5]);r.free=false;openLab(4);return}r.values=settings[active][3].map(p=>p[5]);r.auto=true;r.free=false;r.held=false;playing=true;r.t=0;$('rangeNote').textContent='Введите число и нажмите Enter';$('rangeNote').classList.remove('warn');showValues();updateButtons();resetView()}
-$('restart').onclick=()=>{lab().t=0}
+$('restart').onclick=()=>{lab().t=0;playing=true;updateButtons()}
 $('progress').oninput=e=>{playing=false;lab().t=cycle(lab())*min(.999999,+e.target.value/1000);updateButtons()}
 $('help').onclick=()=>$('guide').showModal()
 $('ok').onclick=$('close').onclick=()=>$('guide').close()
@@ -719,12 +731,12 @@ function moveObject(e){
  if(abs(dir.z)>.15)delta.addScaledVector(dir,-delta.z/dir.z)
  const x=center.x+delta.x,y=center.y+delta.y
  const [a,b,c,k,l,h]=initial
- r.t=0;r.free=active!==0
+ r.t=0;r.free=active>1
  if(active===0){
   if(index===1){
    const angle=drag.part.tilt
    r.values[0]=clamp(a+2*(delta.x*sin(angle)-delta.y*cos(angle)),...limits(0,.8,4))
-   r.t=drag.part.phase*cycle(r)
+   r.t=drag.part.phase>=1?0:drag.part.phase*cycle(r)
    camera.position.y=drag.part.cameraY+bounds(0,r.values)[4]-drag.part.initialLift;camera.updateMatrixWorld();r.fit=null
   }else r.values[1]=clamp(Math.atan2(x,3.83+r.lift-y)/rad,-70,70)
  }else if(active===1){
@@ -808,4 +820,3 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-
